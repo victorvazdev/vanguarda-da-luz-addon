@@ -2,8 +2,10 @@
 -- (nameplate) de cada jogador da guilda e uma linha no tooltip ao passar o
 -- mouse nele (posto, item level e main/alt).
 --
--- Quem é da guilda vem do jogo (UnitIsInMyGuild), então funciona também para
--- quem não tem o addon. O nome em cima do personagem é desenhado pelo jogo e
+-- Quem é da guilda vem do jogo (UnitIsInMyGuild) e é conferido pelo GUID no
+-- roster da guilda, então funciona também para quem não tem o addon. Só o
+-- UnitIsInMyGuild não basta: no WoW Forever o logo apareceu em jogadores da
+-- Horda de outra guilda. O nome em cima do personagem é desenhado pelo jogo e
 -- nenhum addon muda; por isso o logo vai na placa de nome, que só aparece com
 -- as placas de aliados ligadas (Shift+V). Em masmorras e raides as placas de
 -- aliados são protegidas e o logo não aparece. O logo é um quadro do addon
@@ -16,6 +18,10 @@ local _, ns = ...
 local GuildNearby = {}
 
 local icons = {} -- [placa] = quadro do logo
+-- [unidade] = logo mostrado para ela. As placas são reaproveitadas entre
+-- unidades: ao sair a unidade, o logo dela some mesmo que a placa já não
+-- seja achada pela unidade.
+local shown = {}
 -- Unidades com placa visível, pelos eventos NAME_PLATE_UNIT_ADDED/REMOVED:
 -- o campo namePlateUnitToken das placas não existe em todas as versões.
 local units = {}
@@ -84,11 +90,25 @@ local function Icon(plate)
   return icon
 end
 
+-- A unidade é um membro da guilda do addon? O jogo diz (UnitIsInMyGuild) e o
+-- GUID tem de estar no roster.
+local function IsGuildMember(unit)
+  return ns.Flavor.UnitInMyGuild(unit) and ns.Guild.MemberByGuid(ns.Flavor.UnitGuid(unit)) ~= nil
+end
+
+local function HideFor(unit)
+  if shown[unit] then
+    shown[unit]:Hide()
+    shown[unit] = nil
+  end
+end
+
 -- Mostra ou esconde o logo na placa da unidade.
 function GuildNearby.Update(unit)
+  HideFor(unit)
   local plate = ns.Flavor.NamePlate(unit)
   if not plate then return end
-  local show = GuildNearby.ShowsPlates() and ns.Guild.IsMember() and ns.Flavor.UnitInMyGuild(unit)
+  local show = GuildNearby.ShowsPlates() and ns.Guild.IsMember() and IsGuildMember(unit)
     and not IsPlayerUnit(unit)
   if not show then
     if icons[plate] then icons[plate]:Hide() end
@@ -106,15 +126,18 @@ function GuildNearby.Update(unit)
     icon:SetPoint("BOTTOM", plate, "TOP", 0, 0)
   end
   icon:Show()
+  shown[unit] = icon
 end
 
 function GuildNearby.Remove(unit)
   units[unit] = nil
+  HideFor(unit)
   local plate = ns.Flavor.NamePlate(unit)
   if plate and icons[plate] then icons[plate]:Hide() end
 end
 
--- Confere todas as placas visíveis (ao mudar a opção ou entrar na guilda).
+-- Confere todas as placas visíveis (ao mudar a opção, entrar na guilda ou o
+-- roster mudar).
 function GuildNearby.RefreshAll()
   for _, unit in ipairs(ns.Flavor.NamePlateUnits()) do units[unit] = true end
   for _, icon in pairs(icons) do icon:Hide() end
@@ -124,7 +147,7 @@ end
 -- Linha do tooltip para a unidade, ou nil se ela não é da guilda.
 function GuildNearby.TooltipLine(unit)
   if not (GuildNearby.ShowsTooltip() and ns.Guild.IsMember() and ns.Flavor.UnitInMyGuild(unit)) then return nil end
-  local entry = ns.Guild.MemberByGuid(ns.Flavor.UnitGuid(unit))
+  local entry = ns.Guild.MemberByGuid(ns.Flavor.UnitGuid(unit)) -- confere pelo GUID, como o logo
   if not entry then return nil end
   local line = ns.Members.UnitLine(entry.name, entry.rank, ns.GuildMembers.Get(entry.name))
   if not line then return nil end

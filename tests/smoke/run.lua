@@ -820,6 +820,10 @@ local function RankingText(label)
   print(label, #rl, hp.guild.rankTitle._text, rl[1].name._text, rl[1].value._text, "|", rl[2].name._text,
     rl[2].value._text, "|", rl[3].name._text, "|", rl[4].name._text)
 end
+do -- linhas do ranking com o fundo alternado, uma embaixo da outra
+  local rl = hp.guild.rankLines
+  print("linhas do ranking:", rl[1].row ~= rl[2].row, rl[2].row._rel == rl[1].row, rl[1].row._rel == hp.guild.rankTitle)
+end
 hp.guild.rankButtons.kills._scripts.OnClick(hp.guild.rankButtons.kills)
 RankingText("ranking abates:")
 print("botões do ranking:", hp.guild.rankButtons.kills.kind, hp.guild.rankButtons.together.kind,
@@ -1087,6 +1091,27 @@ GN.events._scripts.OnEvent(GN.events, "NAME_PLATE_UNIT_ADDED", "nameplate1")
 GN.StepScale(1)
 print("logo depois de mudar o tamanho:", plateIcon._shown, ns.db.settings.nearby.scale)
 GN.StepScale(-1)
+-- Horda de outra guilda que o jogo diz ser da guilda (visto no WoW Forever):
+-- sem o GUID no roster, sem logo
+_G.UnitIsInMyGuild = function(unit) return unit == "nameplate1" or unit == "nameplate3" end
+local hostileGuid = _G.UnitGUID
+_G.UnitGUID = function(unit) return unit == "nameplate3" and "Player-99" or hostileGuid(unit) end
+plates.nameplate3 = Mock("plate3")
+GN.events._scripts.OnEvent(GN.events, "NAME_PLATE_UNIT_ADDED", "nameplate3")
+print("horda com guilda errada:", GN.icons[plates.nameplate3] == nil)
+-- placa reaproveitada: ao sair, a unidade já não acha a placa; o logo some
+-- mesmo assim, e a placa volta com outra unidade sem logo
+local guildPlate = plates.nameplate1
+plates.nameplate1 = nil
+GN.events._scripts.OnEvent(GN.events, "NAME_PLATE_UNIT_REMOVED", "nameplate1")
+print("logo some com a placa sem unidade:", plateIcon._shown)
+plates.nameplate4 = guildPlate
+GN.events._scripts.OnEvent(GN.events, "NAME_PLATE_UNIT_ADDED", "nameplate4")
+print("placa reaproveitada sem logo:", plateIcon._shown)
+plates.nameplate1, plates.nameplate3, plates.nameplate4 = guildPlate, nil, nil
+GN.events._scripts.OnEvent(GN.events, "NAME_PLATE_UNIT_REMOVED", "nameplate4")
+GN.events._scripts.OnEvent(GN.events, "NAME_PLATE_UNIT_ADDED", "nameplate1")
+_G.UnitGUID = hostileGuid
 local unitTip = unitTooltipCalls[_G.Enum.TooltipDataType.Unit]
 local tipUnit = "nameplate1"
 _G.GameTooltip.GetUnit = function() return "Maren", tipUnit end

@@ -146,6 +146,16 @@ Found a bug or have a suggestion? Talk to an officer in game or on the guild's D
 
 ```
 
+## Changelog da versão 0.8.1
+
+```markdown
+### Changes
+- The Home tab rankings alternate the row background, like the member list, so each name is easier to match with its value.
+
+### Fixes
+- The guild logo no longer shows on the nameplates of players outside the guild (it appeared on some Horde players). The addon now also checks the player against the guild roster, and hides the logo when a nameplate is reused for another player.
+```
+
 ## Changelog da versão 0.8.0
 
 ```markdown

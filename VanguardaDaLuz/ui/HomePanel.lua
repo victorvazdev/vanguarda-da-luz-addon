@@ -20,7 +20,8 @@ local RIGHT_W = 320
 local NEXT_H = 200         -- cartão "Próximo evento" na janela da guilda
 local NEXT_H_WIDE = 170    -- na janela do addon: sobra altura para o ranking
 local RANK_MAX = 10        -- linhas do ranking "Mais tempo jogando com a guilda"
-local RANK_LINE_H = 19     -- altura de cada linha do ranking
+local RANK_LINE_H = 19     -- altura de cada linha do ranking (com o fundo alternado)
+local RANK_ROW_PAD = 6     -- folga do texto dentro da linha
 local RANK_HEADER_H = 164  -- título, contagem, "Jogando com", botões e título do ranking
 local RANK_BUTTON_H = 22   -- botões que trocam o ranking
 local RANK_BUTTON_MAX_W = 110
@@ -243,19 +244,25 @@ local function BuildRanking(panel, guild, width, count)
   title:SetWidth(width)
   title:SetWordWrap(false)
   guild.rankTitle = title
+  -- Linhas com o fundo alternado, como na lista de membros (a linha ímpar
+  -- tem a cor do cartão, a par é mais escura).
   local above = title
   for i = 1, count do
-    local name = Theme.Text(guild, "body")
-    name:SetPoint("TOPLEFT", above, "BOTTOMLEFT", 0, i == 1 and -6 or -2)
-    name:SetWidth(width - RANK_VALUE_W)
+    local row = CreateFrame("Frame", nil, guild, "BackdropTemplate")
+    row:SetSize(width, RANK_LINE_H)
+    row:SetPoint("TOPLEFT", above, "BOTTOMLEFT", 0, i == 1 and -6 or 0)
+    local color = i % 2 == 1 and "surface" or "bg"
+    Theme.Backdrop(row, color, color)
+    local name = Theme.Text(row, "body")
+    name:SetPoint("LEFT", RANK_ROW_PAD, 0)
+    name:SetWidth(width - RANK_VALUE_W - 2 * RANK_ROW_PAD)
     name:SetWordWrap(false)
-    local value = Theme.Text(guild, "body")
-    value:SetPoint("TOP", name, "TOP")
-    value:SetPoint("LEFT", name, "RIGHT")
+    local value = Theme.Text(row, "body")
+    value:SetPoint("RIGHT", -RANK_ROW_PAD, 0)
     value:SetWidth(RANK_VALUE_W)
     value:SetJustifyH("RIGHT")
-    guild.rankLines[i] = { name = name, value = value }
-    above = name
+    guild.rankLines[i] = { row = row, name = name, value = value }
+    above = row
   end
 end
 

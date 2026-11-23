@@ -44,6 +44,8 @@ local function RosterChanged()
     end
     ns.Fire("PROFESSIONS_UPDATED")
     ns.Fire("GUILD_UPDATED")
+    -- Logo nas placas: confere pelo roster novo (quem entrou ou saiu).
+    ns.GuildNearby.RefreshAll()
   end)
 end
 

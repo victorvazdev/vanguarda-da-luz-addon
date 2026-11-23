@@ -111,6 +111,7 @@ describe("Teste de fumaça do addon", function()
     assert.is_truthy(text:find("ranking abates: 10 MAIS ABATES HONROSOS 1.  |cffffe08aAelin Ashryvrr|r "
       .. "|cfff2c94c570|r | 2.  Ana Clara |cfff2c94c90|r |  | ", 1, true))
     assert.is_truthy(text:find("botões do ranking: primary outline kills", 1, true))
+    assert.is_truthy(text:find("linhas do ranking: true true true", 1, true))
     assert.is_truthy(text:find("abates repassados: true 1", 1, true))
     -- Início: no addon, Guilda embaixo da mensagem do dia (esquerda) e informações embaixo do próximo
     -- evento (direita); na janela da guilda, como antes
@@ -216,6 +217,9 @@ describe("Teste de fumaça do addon", function()
     assert.is_truthy(text:find("logo de volta: true", 1, true))
     assert.is_truthy(text:find("placa removida: false", 1, true))
     assert.is_truthy(text:find("logo depois de mudar o tamanho: true 1.25", 1, true))
+    assert.is_truthy(text:find("horda com guilda errada: true", 1, true))
+    assert.is_truthy(text:find("logo some com a placa sem unidade: false", 1, true))
+    assert.is_truthy(text:find("placa reaproveitada sem logo: false", 1, true))
     assert.is_truthy(text:find("tooltip por perto: 1 |TInterface\\AddOns\\VanguardaDaLuz\\assets\\logo-64:14:14|t "
       .. "Lorde · Item level 231 · Alt de Aelin Ashryvrr", 1, true))
     assert.is_truthy(text:find("tooltip desligado: 1 false", 1, true))

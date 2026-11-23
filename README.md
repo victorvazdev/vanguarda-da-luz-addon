@@ -145,7 +145,7 @@ A janela do addon abre sempre no Início, com:
 - **Mensagem do dia** (`GetGuildRosterMOTD`) e **Informações da guilda** (`GetGuildInfoText`), atualizadas quando a guilda muda (`GUILD_MOTD` e `GUILD_ROSTER_UPDATE`);
 - os links desses textos (`http://`, `https://` e `www.`) em azul. O jogo não deixa um addon copiar para a área de transferência, então o clique no link abre uma caixa por cima do texto, com o link já selecionado, para o Ctrl+C. Clicar fora da caixa, Esc ou Enter a fecham. Os links são hyperlinks do próprio addon (`|Hvdlurl:…|h`); se o jogo não aceitar hyperlinks no quadro, a caixa já mostra o primeiro link das informações;
 - **Próximo evento** ativo, com o horário de Brasília, quantos confirmaram no jogo e o botão **Ver no calendário**, que abre a aba Eventos nesse dia;
-- **Guilda**: total de membros, quantos estão online, o personagem com que você está jogando e um ranking de 10 pessoas, escolhido nos botões **Tempo** ("Mais tempo jogando com a guilda"), **Abates** ("Mais abates honrosos") e **Ouro** ("Mais ouro doado ao banco"). A escolha fica salva por conta (`settings.homeRanking`). Em todos, os alts somam no main, só entra quem ainda está na guilda e você aparece em destaque.
+- **Guilda**: total de membros, quantos estão online, o personagem com que você está jogando e um ranking de 10 pessoas, escolhido nos botões **Tempo** ("Mais tempo jogando com a guilda"), **Abates** ("Mais abates honrosos") e **Ouro** ("Mais ouro doado ao banco"). A escolha fica salva por conta (`settings.homeRanking`). As linhas alternam o fundo mais claro e mais escuro, como na lista de membros. Em todos, os alts somam no main, só entra quem ainda está na guilda e você aparece em destaque.
 
 O cartão **Guilda** fica no espaço grande da esquerda, embaixo da mensagem do dia, e as **Informações da guilda** à direita, embaixo do próximo evento, com a dica "Clique num link para copiar" embaixo do título. Na janela da guilda (aba Informações coberta pelo addon) a ordem é a de antes: as informações no espaço grande e o cartão Guilda à direita, sem espaço para o ranking.
 
@@ -296,9 +296,9 @@ As opções passam da altura da aba, então o conteúdo rola com a roda do mouse
 
 ### Membros por perto
 
-Os jogadores da guilda perto de você ganham o logo da guilda em cima da placa de nome e uma linha no tooltip. Quem é da guilda vem do próprio jogo (`UnitIsInMyGuild`), então funciona também para quem não tem o addon.
+Os jogadores da guilda perto de você ganham o logo da guilda em cima da placa de nome e uma linha no tooltip. Quem é da guilda vem do próprio jogo (`UnitIsInMyGuild`) e é conferido pelo GUID no roster da guilda, então funciona também para quem não tem o addon. Só o `UnitIsInMyGuild` não basta: no WoW Forever o logo chegou a aparecer em jogadores da Horda de outra guilda.
 
-- **Logo na placa de nome:** quando aparece a placa de um jogador da guilda (`NAME_PLATE_UNIT_ADDED`), o addon põe um quadro próprio com o logo acima do nome da placa. O nome que o jogo desenha em cima do personagem não pode ser mudado por addons, por isso o logo vai na placa: ele só aparece com as **placas de aliados** ligadas (Shift+V). Em masmorras e raides as placas de aliados são protegidas e o logo não aparece. O addon não mexe nos quadros nem nos textos da Blizzard.
+- **Logo na placa de nome:** quando aparece a placa de um jogador da guilda (`NAME_PLATE_UNIT_ADDED`), o addon põe um quadro próprio com o logo acima do nome da placa. O nome que o jogo desenha em cima do personagem não pode ser mudado por addons, por isso o logo vai na placa: ele só aparece com as **placas de aliados** ligadas (Shift+V). Em masmorras e raides as placas de aliados são protegidas e o logo não aparece. O addon não mexe nos quadros nem nos textos da Blizzard. O jogo reaproveita as placas entre jogadores, então o addon guarda qual logo foi mostrado para cada unidade e o esconde quando a placa dela sai (`NAME_PLATE_UNIT_REMOVED`), mesmo que a placa já não seja achada pela unidade. O roster novo (alguém entrou ou saiu da guilda) confere de novo as placas visíveis.
 - **Tooltip:** ao passar o mouse num jogador da guilda, o tooltip ganha uma linha com o logo, o posto e, para quem tem o addon, o item level e main/alt ("Lorde · Item level 231 · Alt de Victor Vaz"). O membro é achado no roster pelo GUID (`TooltipDataProcessor`).
 - Na Midnight, em luta com chefe, o jogo pode esconder os dados da unidade (valores secretos): aí o logo e a linha não aparecem.
 - Em **Configurações › Membros por perto**: **Logo da guilda na placa de nome** e **Posto, item level e main/alt no tooltip** (os dois começam ligados, por conta), e **Tamanho do logo**: os botões − e + mudam de 25 em 25%, de 100% (o padrão) a 300%.
@@ -670,7 +670,7 @@ Estes pontos vieram da documentação ou da comunidade e ainda precisam ser conf
 
 ### Membros por perto
 
-1. Ligue as placas de aliados (Shift+V) e chegue perto de um membro da guilda: o logo da guilda aparece em cima do nome da placa dele. Um jogador de fora da guilda fica sem logo.
+1. Ligue as placas de aliados (Shift+V) e chegue perto de um membro da guilda: o logo da guilda aparece em cima do nome da placa dele. Um jogador de fora da guilda fica sem logo, inclusive jogadores da Horda (de outra guilda) que aparecem e somem perto de membros da guilda. Se um deles mostrar o logo, alvo nele e rode `/run print(UnitIsInMyGuild("target"), UnitGUID("target"))`.
 2. Passe o mouse no membro: o tooltip mostra a linha com o logo, o posto e, se ele tem o addon, o item level e main/alt. Num jogador de fora da guilda, nada muda.
 3. Entre numa masmorra com o membro: o logo não aparece (placas protegidas) e não há erro de Lua.
 4. Em Configurações › Membros por perto, desligue **Logo da guilda na placa de nome**: o logo some na hora. Desligue **Posto, item level e main/alt no tooltip**: a linha some.
