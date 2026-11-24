@@ -272,7 +272,7 @@ O addon soma quanto tempo cada pessoa joga junto com a guilda.
 
 ### Membros no mapa
 
-Os membros online que têm o addon aparecem no mapa-múndi (M) como um quadrado na cor da classe (diferente dos pontos redondos de grupo e raide), no mapa da zona, no do continente e no de um bairro da zona.
+Os membros online que têm o addon aparecem no mapa-múndi (M) como um quadrado na cor da classe (diferente dos pontos redondos de grupo e raide), no mapa da zona, no do continente e no de um bairro da zona. Quem está no seu grupo fica de fora, porque a Blizzard já mostra o ponto dele.
 
 - A cada 5 s o addon lê a própria posição (`C_Map.GetBestMapForUnit` e `C_Map.GetPlayerMapPosition`) e a envia para a guilda (`W|mapa|x|y|em voo`) se o personagem andou ou mudou de mapa; parado, a cada 30 s. A posição só fica na memória, não nas SavedVariables.
 - Em instâncias o jogo não dá a posição, e durante a restrição de mensagens (lutas com chefe, M+, JxJ) a posição não é enviada nem guardada para depois. Quem não envia há 75 s some do mapa, e só aparecem membros online no roster.
@@ -666,7 +666,7 @@ Estes pontos vieram da documentação ou da comunidade e ainda precisam ser conf
 7. **Minimapa** (fora de grupo com o outro): fique a umas 50 jardas dele. O quadrado aparece no minimapa na direção certa e acompanha (aos saltos) quando ele anda. Confirme que `C_Minimap.GetViewRadius` existe no WoW Forever: `/run print(C_Minimap and C_Minimap.GetViewRadius and C_Minimap.GetViewRadius())` deve mostrar um número.
 8. Mude o zoom do minimapa (+/−): o quadrado se aproxima ou afasta do centro e some quando o outro sai do alcance. Entre num prédio (minimapa de lugar fechado): continua no lugar certo.
 9. Ligue **Girar minimapa** (Interface › Minimapa) e gire o personagem: o quadrado gira junto e continua apontando para o outro.
-10. Convide o outro para o grupo: o quadrado do addon some e fica só o ponto da Blizzard. Desligue **Mostrar os membros no minimapa**: os quadrados somem.
+10. Convide o outro para o grupo: o quadrado do addon some do minimapa e do mapa-múndi (M) e fica só o ponto da Blizzard. Desligue **Mostrar os membros no minimapa**: os quadrados somem.
 
 ### Membros por perto
 

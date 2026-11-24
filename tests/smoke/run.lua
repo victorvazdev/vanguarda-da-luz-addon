@@ -1014,7 +1014,7 @@ minimapRadius = 500
 inGroup["Maren-Forever"] = true
 ev._scripts.OnEvent(ev, "GROUP_ROSTER_UPDATE")
 ns.GuildMinimapPins.Draw()
-print("no grupo fora do minimapa:", ns.GuildMinimapPins.count, #ns.GuildMap.Visible())
+print("no grupo fora dos mapas:", ns.GuildMinimapPins.count, #ns.GuildMap.Visible())
 inGroup["Maren-Forever"] = nil
 ev._scripts.OnEvent(ev, "GROUP_ROSTER_UPDATE")
 ns.GuildMap.SetOnMinimap(false)

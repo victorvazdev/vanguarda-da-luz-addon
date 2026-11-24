@@ -79,7 +79,7 @@ function GuildMap.OnPosition(message, sender)
   GuildMap.version = GuildMap.version + 1
 end
 
--- Grupo mudou: quem entrou ou saiu do grupo aparece ou some do minimapa.
+-- Grupo mudou: quem entrou ou saiu do grupo aparece ou some dos mapas.
 function GuildMap.OnGroupChanged()
   GuildMap.version = GuildMap.version + 1
 end
@@ -89,9 +89,9 @@ local cache = { map = {}, minimap = {} } -- última lista de cada um
 local function ByName(a, b) return a.name < b.name end
 
 -- Membros para desenhar: online no roster, com posição recente, sem o próprio
--- jogador. Cada item: { name, position, entry } (entry = linha do roster).
--- `minimap` = true para o minimapa: segue a opção dele e deixa de fora quem
--- está no grupo, que a Blizzard já mostra.
+-- jogador nem quem está no grupo (a Blizzard já mostra o ponto dele, no mapa
+-- e no minimapa). Cada item: { name, position, entry } (entry = linha do
+-- roster). `minimap` = true para o minimapa: segue a opção dele.
 --
 -- O minimapa chama isto 10 vezes por segundo: a lista é guardada e só é
 -- refeita quando chega uma posição, muda o roster, o grupo ou uma opção, ou a
@@ -116,7 +116,7 @@ function GuildMap.Visible(minimap)
   for name, position in pairs(positions) do
     local entry = byName[name]
     if entry and entry.online and not ns.Guild.IsPlayer(name)
-      and not (minimap and ns.Flavor.InGroupWith(name)) then
+      and not ns.Flavor.InGroupWith(name) then
       list[#list + 1] = { name = name, position = position, entry = entry }
     end
   end
