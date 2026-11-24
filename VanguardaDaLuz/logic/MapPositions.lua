@@ -88,6 +88,20 @@ function MapPositions.ToMap(position, target, rectOf)
   return x, y
 end
 
+-- Leva uma posição no mundo ({ instance, north, west } em jardas) para o mapa
+-- de Azeroth, o dos dois continentes juntos, onde C_Map.GetMapRectOnMap não
+-- dá o retângulo das zonas. `rects[instance]` = { largura, altura, esquerda,
+-- topo } do continente nesse mapa, em jardas (core/Flavor_Forever.lua).
+-- Retorna x, y de 0 a 1, ou nil (outro continente ou fora do mapa).
+function MapPositions.ToAzeroth(world, rects)
+  local rect = world and rects[world.instance]
+  if not rect then return nil end
+  local x = (rect[3] - world.west) / rect[1]
+  local y = (rect[4] - world.north) / rect[2]
+  if x < 0 or x > 1 or y < 0 or y > 1 then return nil end
+  return x, y
+end
+
 -- Raio do minimapa (jardas do centro à borda) pelo nível de zoom, quando o
 -- jogo não dá o raio (C_Minimap.GetViewRadius). Mesmos valores do
 -- HereBeDragons: diâmetros por zoom, ao ar livre e em lugares fechados.

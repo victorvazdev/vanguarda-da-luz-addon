@@ -81,6 +81,7 @@ Event calendar, attendance, professions, guild rankings and raid alerts for memb
 
 ### Guild map
 - Online members with the addon show on the world map as a square in their class color, with name, level, rank and zone on mouseover.
+- They show on zone, continent and whole-world maps, and also with the **OpenMap** addon's seamless map.
 - They also show on the minimap when they are close, following the minimap zoom and rotation. On both maps, members in your group are left out, since Blizzard already shows them.
 - Sharing your position, showing members on the map and showing them on the minimap can each be turned off in Settings.
 
@@ -144,6 +145,14 @@ Found a bug or have a suggestion? Talk to an officer in game or on the guild's D
 
 **Discord:** https://discord.gg/uGyPjtEsBw
 
+```
+
+## Changelog da versão 0.8.3
+
+```markdown
+### Fixes
+- Guild members now show on the world map zoomed all the way out (Azeroth, both continents). The game gives no zone positions on that map, so the addon places them from their position in the world.
+- Guild members now show on the **OpenMap** addon's seamless map, above its map art, following it as you drag and zoom. OpenMap stays optional: without it, nothing changes.
 ```
 
 ## Changelog da versão 0.8.2

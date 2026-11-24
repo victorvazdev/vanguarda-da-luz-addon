@@ -1132,6 +1132,41 @@ print("ponto no continente:", ns.GuildMapPins.count, mapPin._x, mapPin._y)
 shownMap = 99
 ns.GuildMapPins.Draw()
 print("ponto em outro mapa:", ns.GuildMapPins.count, mapPin._shown)
+-- mapa de Azeroth: pela posição no mundo (norte 4500, oeste 2750 no mapa 10)
+local azerothRects = ns.Flavor.azerothMap.rects
+ns.Flavor.azerothMap.rects = { [0] = { 10000, 10000, 5000, 5000 } }
+shownMap = ns.Flavor.azerothMap.id
+ns.GuildMapPins.Draw()
+print("ponto em Azeroth:", ns.GuildMapPins.count, mapPin._x, mapPin._y)
+ns.Flavor.azerothMap.rects = azerothRects
+-- OpenMap com o mapa contínuo: o ponto vem da API dele, acima da arte
+local openMapCalls, openMapCallbacks, stitched = {}, {}, true
+_G.OpenMapAPI = {
+  major = 1,
+  IsStitched = function() return stitched end,
+  CanvasFromWorldPos = function(c, n, w)
+    openMapCalls[#openMapCalls + 1] = c .. "," .. n .. "," .. w
+    return 0.5, 1.25
+  end,
+  ArtTopLevel = function() return 3000 end,
+  RegisterCallback = function(_, event, fn) openMapCallbacks[event] = fn end,
+}
+shownMap = 99
+ns.GuildMapPins.Draw()
+print("ponto no OpenMap:", ns.GuildMapPins.count, mapPin._x, mapPin._y, mapPin._level, openMapCalls[1],
+  type(openMapCallbacks.OpenMap_ViewChanged), type(openMapCallbacks.OpenMap_StitchedChanged))
+stitched = false
+ns.GuildMapPins.Draw()
+print("OpenMap sem mapa contínuo:", ns.GuildMapPins.count)
+stitched = true
+_G.OpenMapAPI.major = 2
+ns.GuildMapPins.Draw()
+print("OpenMap de outra versão:", ns.GuildMapPins.count)
+_G.OpenMapAPI.major = 1
+_G.OpenMapAPI.CanvasFromWorldPos = function() error("falha no OpenMap") end
+ns.GuildMapPins.Draw()
+print("OpenMap com erro:", ns.GuildMapPins.count)
+_G.OpenMapAPI = nil
 shownMap = 10
 ns.GuildMap.SetShown(false)
 ns.GuildMapPins.Draw()

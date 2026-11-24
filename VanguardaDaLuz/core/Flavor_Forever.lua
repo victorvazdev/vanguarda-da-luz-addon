@@ -594,6 +594,18 @@ end
 -- Mapa-múndi da Blizzard (o addon desenha os membros por cima dele).
 Flavor.worldMap = { addon = "Blizzard_WorldMap", frame = "WorldMapFrame" }
 
+-- Mapa de Azeroth (os dois continentes juntos): o jogo não dá o retângulo das
+-- zonas nele, então vale o retângulo de cada continente em jardas
+-- ({ largura, altura, esquerda, topo }, por instância), os mesmos números do
+-- HereBeDragons para o WoW Forever.
+Flavor.azerothMap = {
+  id = 947,
+  rects = {
+    [0] = { 44688.53, 29795.12, 32601.03, 9894.93 }, -- Reinos do Leste
+    [1] = { 44878.66, 29916.1, 8723.96, 14824.53 },  -- Kalimdor
+  },
+}
+
 function Flavor.WorldMap()
   return _G[Flavor.worldMap.frame]
 end

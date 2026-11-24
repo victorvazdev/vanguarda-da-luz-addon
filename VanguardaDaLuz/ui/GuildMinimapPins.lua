@@ -36,14 +36,6 @@ local function HideFrom(first)
   end
 end
 
--- Posição no mundo de uma posição recebida, calculada uma vez por mensagem.
-local function World(position)
-  if position.world == nil then
-    position.world = ns.Flavor.WorldPosition(position.map, position.x, position.y) or false
-  end
-  return position.world or nil
-end
-
 -- Último desenho: só redesenha quando algo mudou (posição, direção, zoom,
 -- formato, tamanho ou a lista de membros). Parado, nada é recalculado.
 local drawn = {}
@@ -82,7 +74,7 @@ function GuildMinimapPins.Draw(force)
   local halfW, halfH = width / 2, height / 2
   local level = (minimap:GetFrameLevel() or 0) + 5
   for _, item in ipairs(list) do
-    local x, y = ns.MapPositions.MinimapPoint(me, World(item.position), radius, facing, square)
+    local x, y = ns.MapPositions.MinimapPoint(me, ns.GuildMap.World(item.position), radius, facing, square)
     if x then
       count = count + 1
       local pin = pins[count]

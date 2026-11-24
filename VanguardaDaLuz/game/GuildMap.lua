@@ -125,6 +125,16 @@ function GuildMap.Visible(minimap)
   return list
 end
 
+-- Posição no mundo ({ instance, north, west }) de uma posição recebida,
+-- calculada uma vez por mensagem (cada conversão cria vetores do jogo).
+-- Usada no minimapa, no mapa de Azeroth e com o OpenMap.
+function GuildMap.World(position)
+  if position.world == nil then
+    position.world = ns.Flavor.WorldPosition(position.map, position.x, position.y) or false
+  end
+  return position.world or nil
+end
+
 GuildMap.positions = positions -- para o teste de fumaça
 
 ns.GuildMap = GuildMap

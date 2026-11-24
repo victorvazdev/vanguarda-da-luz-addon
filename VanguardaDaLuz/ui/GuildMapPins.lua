@@ -9,6 +9,13 @@
 -- marcadores da Blizzard. A tela muda de escala com o zoom: o ponto recebe a
 -- escala inversa para ficar sempre do mesmo tamanho. Os pontos só pegam o
 -- movimento do mouse; os cliques passam para o mapa.
+--
+-- No mapa de Azeroth (os dois continentes) o jogo não dá o retângulo das
+-- zonas: a posição vai pelo mundo em jardas (MapPositions.ToAzeroth). Com o
+-- addon OpenMap e o mapa contínuo dele ligado, o ponto na tela vem da API
+-- pública dele (OpenMapAPI.CanvasFromWorldPos), acima da arte dele
+-- (ArtTopLevel). Sem o OpenMap, ou com outra versão maior da API, vale o
+-- caminho normal; as chamadas vão em pcall.
 local _, ns = ...
 
 local L = ns.L
@@ -79,6 +86,55 @@ function GuildMapPins.Paint(pin, item)
   pin.item = item
 end
 
+-- API do OpenMap, só a versão maior 1 e com o mapa contínuo ligado; nil sem
+-- ele. Na primeira vez, pede o aviso de vista movida para redesenhar.
+local openMapHooked = false
+local function OpenMap()
+  local api = _G.OpenMapAPI
+  if type(api) ~= "table" or api.major ~= 1 or type(api.IsStitched) ~= "function"
+    or type(api.CanvasFromWorldPos) ~= "function" then
+    return nil
+  end
+  if not openMapHooked then
+    openMapHooked = true
+    if type(api.RegisterCallback) == "function" then
+      local function Stale() drawn.stale = true end
+      pcall(api.RegisterCallback, GuildMapPins, "OpenMap_ViewChanged", Stale)
+      pcall(api.RegisterCallback, GuildMapPins, "OpenMap_StitchedChanged", Stale)
+    end
+  end
+  local ok, stitched = pcall(api.IsStitched)
+  if ok and stitched then return api end
+  return nil
+end
+
+-- Nível dos quadrados: acima da tela do mapa e, com o OpenMap, da arte dele.
+local function PinLevel(openMap)
+  local level = (canvas:GetFrameLevel() or 0) + 2000
+  if openMap and type(openMap.ArtTopLevel) == "function" then
+    local ok, top = pcall(openMap.ArtTopLevel)
+    if ok and type(top) == "number" and top >= level then level = top + 1 end
+  end
+  return level
+end
+
+-- Ponto do membro na tela do mapa `mapID` (0 a 1; com o OpenMap pode passar
+-- disso, a vista mostra além do mapa de baixo), ou nil.
+local function Place(position, mapID, openMap)
+  if openMap then
+    local world = ns.GuildMap.World(position)
+    if not world then return nil end
+    local ok, x, y = pcall(openMap.CanvasFromWorldPos, world.instance, world.north, world.west)
+    if ok and type(x) == "number" and type(y) == "number" then return x, y end
+    return nil
+  end
+  local azeroth = ns.Flavor.azerothMap
+  if azeroth and mapID == azeroth.id and position.map ~= mapID then
+    return ns.MapPositions.ToAzeroth(ns.GuildMap.World(position), azeroth.rects)
+  end
+  return ns.MapPositions.ToMap(position, mapID, ns.Flavor.MapRect)
+end
+
 local function CreatePin(i)
   pins[i] = GuildMapPins.NewPin(canvas, ns.Config.MAP_PIN_SIZE)
   return pins[i]
@@ -101,9 +157,10 @@ function GuildMapPins.Draw()
     return
   end
   local count = 0
-  local level = (canvas:GetFrameLevel() or 0) + 2000
+  local openMap = OpenMap()
+  local level = PinLevel(openMap)
   for _, item in ipairs(ns.GuildMap.Visible()) do
-    local x, y = ns.MapPositions.ToMap(item.position, mapID, ns.Flavor.MapRect)
+    local x, y = Place(item.position, mapID, openMap)
     if x then
       count = count + 1
       local pin = pins[count] or CreatePin(count)

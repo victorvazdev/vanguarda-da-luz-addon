@@ -111,4 +111,17 @@ describe("Posições no mapa", function()
     assert.are.equal(25, MapPositions.MinimapRadius(5, true))
     assert.are.near(233.33, MapPositions.MinimapRadius(9), 0.01)
   end)
+  it("leva a posição no mundo para o mapa de Azeroth", function()
+    local rects = { [0] = { 1000, 500, 4000, 3000 } }
+    -- x = (esquerda - oeste) / largura, y = (topo - norte) / altura
+    assert.are.same({ 0.25, 0.5 }, { MapPositions.ToAzeroth({ instance = 0, north = 2750, west = 3750 }, rects) })
+    assert.is_nil(MapPositions.ToAzeroth({ instance = 1, north = 2750, west = 3750 }, rects))
+    assert.is_nil(MapPositions.ToAzeroth({ instance = 0, north = 2750, west = 5000 }, rects))
+    assert.is_nil(MapPositions.ToAzeroth(nil, rects))
+    -- Ventobravo (norte -8913, oeste 554) cai na metade direita, embaixo
+    -- (Reinos do Leste com os números de core/Flavor_Forever.lua)
+    local x, y = MapPositions.ToAzeroth({ instance = 0, north = -8913, west = 554 },
+      { [0] = { 44688.53, 29795.12, 32601.03, 9894.93 } })
+    assert.is_true(x > 0.5 and y > 0.5)
+  end)
 end)
