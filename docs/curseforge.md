@@ -26,7 +26,7 @@ Event calendar, attendance, professions, guild rankings and raid alerts for memb
 ## Descrição
 
 ```markdown
-**Vanguarda da Luz Guild Hub** is the companion addon of the **Vanguarda da Luz** guild on WoW Forever. It brings the guild's event calendar into the game, lets members confirm attendance, shows everyone's professions, item levels and positions on the map, ranks members by time together, honorable kills and gold donated to the guild bank, and lets officers send raid alerts.
+**Vanguarda da Luz Guild Hub** is the companion addon of the **Vanguarda da Luz** guild on WoW Forever. It brings the guild's event calendar into the game, lets members confirm attendance, shows everyone's professions, item levels and positions on the map, ranks members by time together, honorable kills and gold donated to the guild bank, runs a guild lottery, and lets officers send raid alerts.
 
 > **Guild members only.** Every feature requires being in the guild named *Vanguarda da Luz*. Players outside the guild only see a welcome window with the guild's Discord invite. The interface is in **English** or **Brazilian Portuguese**, following the game language.
 
@@ -91,6 +91,13 @@ Event calendar, attendance, professions, guild rankings and raid alerts for memb
 - **Honorable kills:** each member's lifetime honorable kills, shared by their addon (the game only tells each player their own), updated a few seconds after a kill.
 - **Gold donated to the guild bank:** whenever someone with the addon opens the guild bank, the addon reads the bank's money log and keeps every deposit in a record shared with the whole guild, so deposits from members without the addon count too. Amounts show in gold, silver and copper. The game only keeps the latest transactions, so the history starts with what the bank log still shows.
 
+### Guild lottery
+- A **Lottery** tab shows the guild lottery: the prize, the period (Brasília time), whether it is active and how long is left, your tickets and every participant with their tickets.
+- Each gold deposited in the guild bank during the period is worth 1 ticket, with alts counted for their main. Only deposits made with the addon running count, and withdrawals don't count against them. The gold donated ranking is not affected.
+- The Guild Master and the Lords write the prize and set the start and end dates, can edit the lottery or end it early, and export the list for an online draw: each name repeated once per ticket, one per line, ready to copy.
+- The previous lottery and its list stay available after a new one starts, in case the draw is late.
+- Lightweight: nothing runs on a timer, and deposits are kept for 60 days (or as long as they belong to the current or previous lottery).
+
 ### Members nearby
 - The guild logo shows above the nameplate of guild members near you (with friendly nameplates on), and their tooltip shows rank, item level and main/alt.
 - The logo size can be raised up to three times the default in Settings.
@@ -105,15 +112,15 @@ Event calendar, attendance, professions, guild rankings and raid alerts for memb
 - The addon tells you in chat, once per session, when a guild member has a newer version. No addon can check CurseForge from inside the game, so the warning shows up once someone in the guild has updated.
 
 ### Diagnostics
-- `/vdl status` shows the addon version, your rank, calendar and sync state, whether addon communication is restricted, how many online members have the addon, the map state and how much memory the addon uses. Useful when something did not arrive.
+- `/vdl status` shows the addon version, your rank, calendar and sync state, whether addon communication is restricted, how many online members have the addon, the map state, how much memory the addon uses and how many lottery deposits are stored. Useful when something did not arrive.
 
 ### Guild window integration
 - Adds **Events**, **Professions** and **Administration** tabs to the *Guild & Communities* window (J), below Blizzard's own tabs.
 - The **Chat** tab shows the addon's chat, and the **Guild Information** tab shows the addon's Home, each with a button to open Blizzard's original (news and the event log are there). Officers click the Message of the Day or the Guild Information to edit it.
 
 ## Permissions
-- **Guild Master** and the **"Lorde"** rank: import events, create, edit and cancel events in game, export attendance, create and restore backups, write and send the recruitment message and send raid alerts. Other members only accept data and alerts from these ranks, verified against the guild roster.
-- **All members**: calendar, attendance, reminders, professions, members, rankings, map, chat and whispers.
+- **Guild Master** and the **"Lorde"** rank: import events, create, edit and cancel events in game, export attendance, create and restore backups, write and send the recruitment message, set up and export the guild lottery and send raid alerts. Other members only accept data and alerts from these ranks, verified against the guild roster.
+- **All members**: calendar, attendance, reminders, professions, members, rankings, lottery, map, chat and whispers.
 
 ## Commands
 | Command | What it does |
@@ -145,6 +152,20 @@ Found a bug or have a suggestion? Talk to an officer in game or on the guild's D
 
 **Discord:** https://discord.gg/uGyPjtEsBw
 
+```
+
+## Changelog da versão 0.9.0
+
+```markdown
+### New
+- **Guild lottery.** A new **Lottery** tab shows the guild lottery: the prize, the period, how long is left, your tickets and every participant with their tickets.
+- The Guild Master and the Lords set the prize and the start and end dates, can edit or end the lottery early, and export the list with each name repeated once per ticket, one per line, ready to paste into a draw website.
+- Each gold deposited in the guild bank during the period is worth 1 ticket, with alts counted for their main. Only deposits made with the addon running count, and withdrawals don't count against them. The gold donated ranking stays as it was.
+- The previous lottery and its list stay available after a new one starts, in case the draw is late.
+- Lightweight: nothing runs on a timer, and deposits are kept for 60 days (or as long as they belong to the current or previous lottery).
+
+### Changes
+- `/vdl status` also shows how many lottery deposits are stored.
 ```
 
 ## Changelog da versão 0.8.3

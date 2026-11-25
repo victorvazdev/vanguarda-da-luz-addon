@@ -207,6 +207,7 @@ EN["Online primeiro, depois o posto, o nível e o nome."] = "Online first, then 
 EN["sim"] = "yes"
 EN["não"] = "no"
 EN["Versão: %s"] = "Version: %s"
+EN[" · modo de desenvolvimento: a versão não é anunciada"] = " · development mode: the version is not announced"
 EN[" (mais nova vista na guilda: %s)"] = " (newest seen in the guild: %s)"
 EN["Personagem: %s · posto: %s · Grão Lorde ou Lorde: %s"] = "Character: %s · rank: %s · Guild Master or Lord: %s"
 EN["Calendário: %d evento(s) · %s"] = "Calendar: %d event(s) · %s"
@@ -216,7 +217,8 @@ EN["Membros online com o addon (vistos nesta sessão): %d de %d"] =
   "Online members with the addon (seen this session): %d of %d"
 EN["Mapa: compartilhando %s · mostrando %s · no minimapa %s · membros no mapa: %d"] =
   "Map: sharing %s · showing %s · on the minimap %s · members on the map: %d"
-EN["Memória do addon: %s · depósitos no banco guardados: %d"] = "Addon memory: %s · guild bank deposits stored: %d"
+EN["Memória do addon: %s · depósitos no banco guardados: %d · depósitos da loteria: %d"] =
+  "Addon memory: %s · guild bank deposits stored: %d · lottery deposits: %d"
 EN["Diagnóstico:"] = "Diagnostics:"
 EN["Lembrete: %s começa em %d min (%s de Brasília)."] = "Reminder: %s starts in %d min (%s Brasília time)."
 EN["Há uma versão nova do addon (%s); a sua é %s. Atualize pela CurseForge."] =
@@ -450,3 +452,55 @@ EN["Cole a string de backup copiada do site."] = "Paste the backup string copied
 EN["Isto não é uma string de backup da Vanguarda da Luz (deve começar com VDLB)."] =
   "This is not a Vanguarda da Luz backup string (it must start with VDLB)."
 EN["Este backup é de outra versão do jogo."] = "This backup is from another version of the game."
+
+-- Loteria
+EN["%d bilhete"] = "%d ticket"
+EN["%d bilhetes"] = "%d tickets"
+EN["Somente o Grão Lorde e os Lordes podem definir a loteria."] = "Only the Guild Master and the Lords can set up the lottery."
+EN["Loteria"] = "Lottery"
+EN["Loteria alterada: %s."] = "Lottery changed: %s."
+EN["Loteria ativada: %s."] = "Lottery activated: %s."
+EN["Nova loteria"] = "New lottery"
+EN["PRÊMIO"] = "PRIZE"
+EN["INÍCIO (dd/mm/aaaa)"] = "START (dd/mm/yyyy)"
+EN["FIM (dd/mm/aaaa)"] = "END (dd/mm/yyyy)"
+EN["Horário de Brasília: do começo do dia de início ao fim do dia final. "
+  .. "Vale 1 bilhete a cada gold depositado no banco com o addon ativo."] =
+  "Brasília time: from the start of the first day to the end of the last day. "
+  .. "Each gold deposited in the guild bank with the addon running is worth 1 ticket."
+EN["Editar loteria"] = "Edit lottery"
+EN["Exportar participantes"] = "Export participants"
+EN["O nome de cada pessoa aparece uma vez por bilhete. Copie com Ctrl+C e cole no site de sorteio."] =
+  "Each person's name appears once per ticket. Copy with Ctrl+C and paste it into the draw website."
+EN["%d participante(s)  ·  %d bilhete(s)"] = "%d participant(s)  ·  %d ticket(s)"
+EN["%d d %d h"] = "%d d %d h"
+EN["%d h %d min"] = "%d h %d min"
+EN["%d min"] = "%d min"
+EN["Ativa"] = "Active"
+EN["termina em %s"] = "ends in %s"
+EN["Começa em %s"] = "Starts in %s"
+EN["Encerrada"] = "Ended"
+EN["a lista continua para o sorteio"] = "the list stays for the draw"
+EN["Ver loteria atual"] = "Current lottery"
+EN["Ver loteria anterior"] = "Previous lottery"
+EN["LOTERIA ANTERIOR"] = "PREVIOUS LOTTERY"
+EN["LOTERIA DA GUILDA"] = "GUILD LOTTERY"
+EN["De %s a %s  ·  horário de Brasília"] = "From %s to %s  ·  Brasília time"
+EN["Seus bilhetes: %s  ·  depositado no período: %s"] = "Your tickets: %s  ·  deposited in the period: %s"
+EN["Nenhuma loteria ativa."] = "No active lottery."
+EN["Clique em \"Nova loteria\" para definir o prêmio e o período."] =
+  "Click \"New lottery\" to set the prize and the period."
+EN["Quando o Grão Lorde ou um Lorde ativar uma loteria, ela aparece aqui."] =
+  "When the Guild Master or a Lord starts a lottery, it shows here."
+EN["Ninguém depositou 1 gold ou mais no período ainda."] = "Nobody has deposited 1 gold or more in the period yet."
+EN["1 bilhete a cada gold depositado no banco da guilda com o addon ativo, no período. "
+  .. "Saques não descontam e os alts contam para o main."] =
+  "1 ticket for each gold deposited in the guild bank with the addon running, in the period. "
+  .. "Withdrawals don't count against it, and alts count for their main."
+EN["Encerrar agora"] = "End now"
+EN["Exportar"] = "Export"
+EN["PARTICIPANTES"] = "PARTICIPANTS"
+EN["Escreva o prêmio da loteria (até 200 caracteres)."] = "Write the lottery prize (up to 200 characters)."
+EN["Use datas no formato dd/mm/aaaa."] = "Use dates in the dd/mm/yyyy format."
+EN["A data final precisa ser igual ou depois da data de início."] = "The end date must be on or after the start date."
+EN["A data final já passou."] = "The end date has already passed."

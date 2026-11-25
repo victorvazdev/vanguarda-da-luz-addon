@@ -466,6 +466,21 @@ function Flavor.QueryMoneyLog()
   if QueryGuildBankLog and MAX_GUILDBANK_TABS then pcall(QueryGuildBankLog, MAX_GUILDBANK_TABS + 1) end
 end
 
+-- Observa os depósitos de ouro no banco da guilda feitos pelo próprio
+-- jogador: `fn(cobre)` depois de cada chamada a DepositGuildBankMoney (a
+-- janela de depósito da Blizzard chama essa função). hooksecurefunc só
+-- observa, sem mexer na chamada (confirmado no WoW Forever).
+function Flavor.HookGuildBankDeposit(fn)
+  if type(DepositGuildBankMoney) ~= "function" then return false end
+  hooksecurefunc("DepositGuildBankMoney", fn)
+  return true
+end
+
+-- Ouro do próprio personagem, em cobre.
+function Flavor.Money()
+  return GetMoney and GetMoney() or 0
+end
+
 local function MoneyTransaction(i)
   local kind, who, amount, years, months, days, hours = GetGuildBankMoneyTransaction(i)
   if Flavor.AnySecret(kind, who, amount, years, months, days, hours) then return nil end

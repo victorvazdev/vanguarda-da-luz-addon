@@ -1,5 +1,5 @@
 -- Janela principal do addon, com abas: Início (mensagem do dia e informações
--- da guilda), Bate-papo, Eventos (calendário), Profissões, Membros,
+-- da guilda), Bate-papo, Eventos (calendário), Profissões, Membros, Loteria,
 -- Administração (Grão Lorde e Lordes) e Configurações. Abre sempre no Início.
 local _, ns = ...
 
@@ -14,13 +14,14 @@ local CONTENT_TOP = 116  -- abaixo do cabeçalho e da barra de abas
 local FOOTER_H = 62
 
 local TABS = {
-  { key = "home", label = L["Início"], width = 100 },
-  { key = "chat", label = L["Bate-papo"], width = 110 },
-  { key = "members", label = L["Membros"], width = 110 },
-  { key = "events", label = L["Eventos"], width = 100 },
-  { key = "professions", label = L["Profissões"], width = 116 },
-  { key = "admin", label = L["Administração"], width = 140, trusted = true },
-  { key = "settings", label = L["Configurações"], width = 140 },
+  { key = "home", label = L["Início"], width = 94 },
+  { key = "chat", label = L["Bate-papo"], width = 104 },
+  { key = "members", label = L["Membros"], width = 100 },
+  { key = "events", label = L["Eventos"], width = 96 },
+  { key = "professions", label = L["Profissões"], width = 110 },
+  { key = "lottery", label = L["Loteria"], width = 92 },
+  { key = "admin", label = L["Administração"], width = 128, trusted = true },
+  { key = "settings", label = L["Configurações"], width = 130 },
 }
 
 local frame
@@ -54,7 +55,7 @@ function MainFrame.Refresh()
   frame.sync:SetText(Theme.Code("textMuted") .. ns.Comm.Status() .. "|r")
 end
 
--- Abre uma aba ("home", "events", "professions", "members", "chat", "admin" ou "settings").
+-- Abre uma aba ("home", "events", "professions", "members", "chat", "lottery", "admin" ou "settings").
 function MainFrame.ShowTab(key)
   active = key
   if key == "professions" or key == "members" then ns.Guild.RequestRoster() end
@@ -90,6 +91,7 @@ local function Build()
     professions = ns.ProfessionsPanel.Create(frame, w, h),
     members = ns.MembersPanel.Create(frame, w, h),
     chat = ns.ChatPanel.Create(frame, w, h),
+    lottery = ns.LotteryPanel.Create(frame, w, h),
     admin = ns.AdminPanel.Create(frame, w, h),
     settings = ns.SettingsPanel.Create(frame, w, h),
   }
@@ -134,6 +136,7 @@ local function Build()
   ns.On("DONATIONS_UPDATED", MainFrame.Refresh)
   ns.On("CHAT_UPDATED", MainFrame.Refresh)
   ns.On("RECRUIT_UPDATED", MainFrame.Refresh)
+  ns.On("LOTTERY_UPDATED", MainFrame.Refresh)
 end
 
 function MainFrame.Hide()

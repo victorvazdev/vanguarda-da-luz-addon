@@ -28,7 +28,8 @@ function Diagnostics.Lines()
 
   local newest = ns.VersionCheck.Newest()
   Add(string.format(L["Versão: %s"], ns.version)
-    .. (newest and string.format(L[" (mais nova vista na guilda: %s)"], newest) or ""))
+    .. (newest and string.format(L[" (mais nova vista na guilda: %s)"], newest) or "")
+    .. (ns.Config.DEV and L[" · modo de desenvolvimento: a versão não é anunciada"] or ""))
 
   local me = Me()
   Add(string.format(L["Personagem: %s · posto: %s · Grão Lorde ou Lorde: %s"], ns.Guild.PlayerName() or "?",
@@ -56,8 +57,8 @@ function Diagnostics.Lines()
     #ns.GuildMap.Visible()))
 
   local memory = ns.Flavor.AddonMemory()
-  Add(string.format(L["Memória do addon: %s · depósitos no banco guardados: %d"],
-    memory and string.format("%.0f KB", memory) or "?", ns.GuildDonations.Count()))
+  Add(string.format(L["Memória do addon: %s · depósitos no banco guardados: %d · depósitos da loteria: %d"],
+    memory and string.format("%.0f KB", memory) or "?", ns.GuildDonations.Count(), ns.GuildLottery.Count()))
   return lines
 end
 

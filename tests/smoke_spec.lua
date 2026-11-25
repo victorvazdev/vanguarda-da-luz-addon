@@ -145,20 +145,48 @@ describe("Teste de fumaça do addon", function()
     assert.is_truthy(text:find("sussurro membro: Maren-Forever", 1, true))
     assert.is_truthy(text:find("menu offline: Sussurrar=false,Convidar para o grupo=false", 1, true))
     assert.is_truthy(text:find("menu você: Sussurrar=false,Convidar para o grupo=false", 1, true))
+    -- loteria
+    assert.is_truthy(text:find("loteria vazia: true true true false false", 1, true))
+    assert.is_truthy(text:find("loteria formulário: true 11/11/2026 30/11/2026", 1, true))
+    assert.is_truthy(text:find("loteria sem prêmio: Escreva o prêmio da loteria (até 200 caracteres).", 1, true))
+    assert.is_truthy(text:find("loteria fim antes do início: A data final precisa ser igual ou depois", 1, true))
+    assert.is_truthy(text:find("loteria ativada: false 1 Montaria rara true 1", 1, true))
+    assert.is_truthy(text:find("loteria na aba: Montaria rara true false true", 1, true))
+    assert.is_truthy(text:find("depósito sem o ouro cair: 0", 1, true))
+    assert.is_truthy(text:find("depósito confirmado: 1 Tester Vaz true 1", 1, true))
+    assert.is_truthy(text:find("depósito fora do prazo: 1", 1, true))
+    assert.is_truthy(text:find("depósito de outro: 2", 1, true))
+    assert.is_truthy(text:find("participantes: 1.  Ana Clara |cfff2c94c3 bilhetes|r 2.  |cffffe08aAelin Ashryvrr|r "
+      .. "|cfff2c94c2 bilhetes|r 2 participante(s)  ·  5 bilhete(s)", 1, true))
+    assert.is_truthy(text:find("meus bilhetes: Seus bilhetes: |cffffe08a2|r  ·  depositado no período: [25000]",
+      1, true))
+    assert.is_truthy(text:find("exportação da loteria: Ana Clara / Ana Clara / Ana Clara / "
+      .. "Aelin Ashryvrr / Aelin Ashryvrr "
+      .. "2 participante(s)  ·  5 bilhete(s)", 1, true))
+    assert.is_truthy(text:find("pedido de quem tem mais depósitos: 0", 1, true))
+    assert.is_truthy(text:find("loteria repassada: 2 true true", 1, true))
+    assert.is_truthy(text:find("loteria encerrada: true true false true true", 1, true))
+    assert.is_truthy(text:find("loteria de quem não é Lorde: 1", 1, true))
+    assert.is_truthy(text:find("loteria de um Lorde: 2 Ouro true 1 participante(s)  ·  2 bilhete(s)", 1, true))
+    assert.is_truthy(text:find("loteria anterior: LOTERIA ANTERIOR Montaria rara false 1 participante(s)  ·  "
+      .. "3 bilhete(s)", 1, true))
     -- versão nova
     assert.is_truthy(text:find("versão no pedido: VanguardaDaLuz GUILD NORMAL I|0.1.0", 1, true))
     assert.is_truthy(text:find("versão responde ao antigo: VanguardaDaLuz GUILD NORMAL I|0.1.0", 1, true))
-    assert.is_truthy(text:find("versão resposta cancelada: true 11", 1, true))
+    assert.is_truthy(text:find("versão resposta cancelada: true 13", 1, true))
     local _, warnings = text:gsub("Há uma versão nova do addon", "")
     assert.equals(1, warnings)
     assert.is_truthy(text:find("Há uma versão nova do addon (0.2.0); a sua é 0.1.0. Atualize pela CurseForge.",
       1, true))
     assert.is_truthy(text:find("versão mais nova: 0.10.0", 1, true))
+    assert.is_truthy(text:find("modo dev: false 0 Versão: 0.1.0 (mais nova vista na guilda: 0.10.0)"
+      .. " · modo de desenvolvimento: a versão não é anunciada", 1, true))
     -- lembrete e diagnóstico
     assert.is_truthy(text:find(
       "lembretes: 1 Lembrete: Raide || teste começa em 10 min %(%d+:%d+ de Brasília%). true 1"))
     assert.is_truthy(text:find("Diagnóstico:", 1, true))
-    assert.is_truthy(text:find("  Memória do addon: 1234 KB · depósitos no banco guardados: ", 1, true))
+    assert.is_truthy(text:find("  Memória do addon: 1234 KB · depósitos no banco guardados: 3 · "
+      .. "depósitos da loteria: 2", 1, true))
     assert.is_truthy(text:find("  Versão: 0.1.0 (mais nova vista na guilda: 0.10.0)", 1, true))
     assert.is_truthy(text:find("  Personagem: Tester Vaz · posto: Lorde · Grão Lorde ou Lorde: sim", 1, true))
     assert.is_truthy(text:find("  Comunicação restrita: não · mensagens na fila: 0", 1, true))
@@ -306,6 +334,7 @@ describe("Teste de fumaça do addon", function()
     assert.is_truthy(text:find("Somente o Grão Lorde e os Lordes podem importar eventos.", 1, true))
     assert.is_truthy(text:find("importar sem cargo abre: false", 1, true))
     assert.is_truthy(text:find("abas sem cargo: false true", 1, true))
+    assert.is_truthy(text:find("loteria sem cargo: true false false true", 1, true))
     assert.is_truthy(text:find("bate-papo sem cargo: false guild", 1, true))
     -- bate-papo da guilda
     assert.is_truthy(text:find("bate-papo: true true 6", 1, true))

@@ -3,6 +3,13 @@
 local _, ns = ...
 
 ns.Config = {
+  -- Modo de desenvolvimento: com true, o addon não anuncia a própria versão
+  -- (mensagem I) nem responde a quem tem uma mais velha, então quem joga com
+  -- a versão publicada não é avisado de uma versão nova ainda em teste. Fica
+  -- true enquanto a versão do .toc muda sem commit; volta a false no commit
+  -- que publica a versão.
+  DEV = false,
+
   -- Prefixo das mensagens de addon (até 16 caracteres).
   COMM_PREFIX = "VanguardaDaLuz",
 
@@ -59,6 +66,9 @@ ns.Config = {
   -- Banco da guilda: espera antes de pedir o registro de dinheiro (ao abrir o
   -- banco e depois de o dinheiro mudar; junta vários pedidos seguidos).
   DONATIONS_QUERY_DELAY = 1,
+  -- Loteria: segundos para o ouro do personagem cair depois de chamar o
+  -- depósito no banco (confirma o depósito).
+  LOTTERY_DEPOSIT_WINDOW = 10,
 
   -- Membros no mapa-múndi: envio da própria posição a cada MAP_SEND_INTERVAL
   -- segundos se andou mais que MAP_MOVE_EPSILON (fração do mapa) ou mudou de

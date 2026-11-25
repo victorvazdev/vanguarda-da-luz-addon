@@ -28,7 +28,7 @@ read_globals = {
   "GetDisplayedInviteType", "UnitInParty", "UnitInRaid", "GetChannelList",
   "GetGuildRosterLastOnline",
   "GetLocale", "UnitIsAFK", "GetZoneText", "GetNumGroupMembers", "IsInRaid", "UnitExists", "UnitIsUnit", "UnitIsConnected",
-  "ChatFrameUtil", "ChatFrame_SendTell", "hooksecurefunc",
+  "ChatFrameUtil", "ChatFrame_SendTell", "hooksecurefunc", "DepositGuildBankMoney", "GetMoney",
   "GetGuildRosterMOTD", "GetGuildInfoText",
   "SetOverrideBindingClick", "ClearOverrideBindings", "GetBindingText", "GetBindingAction",
   "issecretvalue", "issecrettable", "canaccesstable", "SetItemRef", "ChatEdit_InsertLink", "date", "time", "CanEditMOTD", "CanEditGuildInfo", "CanGuildInvite", "C_Map", "UnitOnTaxi", "UnitPosition", "GetPVPLifetimeStats", "QueryGuildBankLog", "MAX_GUILDBANK_TABS", "GetNumGuildBankMoneyTransactions", "GetGuildBankMoneyTransaction", "GetCoinTextureString", "UpdateAddOnMemoryUsage", "GetAddOnMemoryUsage", "C_CurrencyInfo", "CreateVector2D", "C_Minimap", "GetCVar", "GetPlayerFacing",

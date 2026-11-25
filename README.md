@@ -131,6 +131,11 @@ As mensagens usam o canal `GUILD` com o prefixo `VanguardaDaLuz`. A AceComm divi
 | `g\|<lista>` | Depósitos de ouro achados no registro do banco da guilda por quem o abriu |
 | `j\|<n>` | Pedido dos depósitos no banco conhecidos, enviado junto com o `Q`, com quantos o remetente já tem; só responde quem tem mais |
 | `l\|<lista>` | Depósitos no banco conhecidos |
+| `m\|<lista>` | Depósito no banco feito pelo próprio remetente com o addon ativo, para a loteria (só vale o do próprio remetente) |
+| `n\|<n>` | Pedido dos depósitos da loteria conhecidos, enviado junto com o `Q`, com quantos o remetente já tem; só responde quem tem mais |
+| `o\|<lista>` | Depósitos da loteria conhecidos |
+| `p\|<lista>` | Loterias (a atual e a anterior) salvas pelo Grão Lorde ou por um Lorde (só aceitas de cargo aceito) |
+| `q` | Pedido das loterias, enviado junto com o `Q` (só cargos aceitos respondem) |
 
 - Só responde quem tem cargo aceito e dados mais novos. A resposta sai depois de uma espera aleatória de 1 a 6 s e é cancelada se outro remetente avisar (`H`) ou enviar (`D`) a mesma exportação ou uma mais nova.
 - Ao confirmar uma importação, um Grão Lorde ou Lorde envia a exportação à guilda na hora.
@@ -170,6 +175,20 @@ O ranking "Mais ouro doado ao banco" do Início soma os depósitos de ouro no ba
 - Entra também quem doa sem o addon, desde que alguém com o addon abra o banco antes de o registro do banco descartar a transação. O histórico começa nas transações que o registro ainda guarda quando alguém usa a versão com o ranking.
 - O valor aparece completo, em ouro, prata e cobre, com os ícones do jogo (`GetCoinTextureString`).
 - Os depósitos não entram no backup `VDLB1`.
+
+### Loteria
+
+A aba **Loteria** da janela do addon mostra a loteria da guilda: o prêmio, o período, a situação (ativa e quanto falta, ainda não começou, ou encerrada), os seus bilhetes e a lista de participantes com os bilhetes de cada um, do maior para o menor, com o fundo alternado como nos rankings do Início.
+
+- **Quem define:** o Grão Lorde e os Lordes. **Nova loteria** pede o prêmio (até 200 caracteres) e as datas de início e fim (`dd/mm/aaaa`, horário de Brasília, do começo do dia de início ao fim do dia final). **Editar loteria** muda o prêmio e as datas da atual, mesmo depois do fim. **Encerrar agora** muda o fim para o segundo anterior. Enquanto uma loteria está ativa ou ainda não começou, não dá para criar outra.
+- **Bilhetes:** 1 a cada gold depositado no banco da guilda durante o período, somando os depósitos da pessoa (os alts contam para o main, como nos rankings). Saques não descontam.
+- **Só depósitos com o addon ativo:** a loteria não usa o registro do banco nem mexe no ranking de ouro doado. O addon observa a função do jogo que deposita ouro (`hooksecurefunc("DepositGuildBankMoney")`, que só observa; confirmado no WoW Forever) e confirma o depósito quando o ouro do personagem cai exatamente esse valor em até 10 s (`PLAYER_MONEY`); uma tentativa sem ouro ou com o banco fechado não conta. O horário é o do servidor (`GetServerTime`), exato ao segundo, então a virada do período não erra.
+- **Compartilhamento:** o próprio depósito vai para a guilda na hora (`m`; só vale o do próprio remetente). Ao entrar ou em **Sincronizar**, o addon pede os depósitos conhecidos (`n`, com quantos já tem; responde quem tem mais, `o`) e as loterias (`q`; respondem o Grão Lorde e os Lordes, `p`). As loterias só são aceitas de quem tem cargo aceito; numa mesma loteria vale a salva por último.
+- **Loteria anterior:** ao criar uma loteria nova, a anterior fica em **Ver loteria anterior**, com a lista dela, para o caso de o sorteio atrasar. Ficam só a atual e a anterior.
+- **Exportar** (Grão Lorde e Lordes): abre uma caixa com o nome de cada pessoa repetido uma vez por bilhete, um por linha (quem tem 3 bilhetes aparece 3 vezes), selecionada para copiar com Ctrl+C e colar num site de sorteio.
+- **Quanto fica guardado:** os depósitos dos últimos 60 dias, e mais antigos só enquanto fazem parte da loteria atual ou da anterior. Os mais antigos saem ao entrar no jogo e a cada depósito novo; os de quem saiu da guilda, quando o roster muda.
+- **Confiança:** o addon confia no depósito que cada membro anuncia. Um addon modificado poderia anunciar um depósito falso; antes do sorteio, dá para conferir no registro de dinheiro do banco.
+- Os dados da loteria (`db.lottery`) não entram no backup `VDLB1`.
 
 ### Lista de presença
 
@@ -356,6 +375,7 @@ Nenhum addon consegue consultar a CurseForge de dentro do jogo. Por isso, cada a
 - Quem tem uma versão mais nova responde com a sua, depois de uma espera aleatória de 1 a 6 s. A resposta é cancelada se outro membro anunciar a mesma versão ou uma mais nova antes.
 - As versões são comparadas número por número (0.9.0 < 0.10.0); um texto que não é versão é ignorado.
 - Ao ver uma versão mais nova, o addon avisa no chat uma vez por sessão: "Há uma versão nova do addon (0.7.0); a sua é 0.6.0. Atualize pela CurseForge." O aviso depende de alguém da guilda já ter atualizado e estar online.
+- **Modo de desenvolvimento** (`DEV` em `core/Config.lua`): com `true`, o addon não anuncia a própria versão nem responde a quem tem uma mais velha, então uma versão em teste não avisa os outros membros. Fica `true` enquanto a versão muda sem commit e volta a `false` no commit que publica a versão. O `/vdl status` mostra quando está ligado.
 - As versões antigas, sem esse aviso, ignoram a mensagem `I`.
 
 ### Diagnóstico
@@ -393,6 +413,7 @@ Os horários do addon estão em **Brasília** (UTC−3). Quando o horário do se
 - Com a janela da guilda aberta, o painel do addon confere a cada 0,5 s a camada dos quadros da Blizzard. A conferência percorre centenas de quadros lendo os filhos direto dos valores devolvidos (`select`), sem montar uma tabela por quadro.
 - Dados que crescem com o tempo: presenças, profissões, item level e main/alt, tempo com a guilda, abates honrosos e depósitos no banco de quem saiu da guilda são apagados (os últimos três quando o roster muda, só com o roster da guilda do addon carregado).
 - O registro de depósitos no banco é o único que cresce com o tempo. A comparação de um depósito novo só olha os guardados da mesma pessoa com o mesmo valor (5.000 depósitos recebidos de novo levam milissegundos), e o pedido do login leva quantos depósitos a pessoa já tem (`j|<n>`): só responde quem tem mais, então a lista inteira não é reenviada a cada login.
+- A loteria não roda nada por tempo: o depósito é visto quando acontece, a lista de participantes fica guardada até mudar um depósito, uma loteria ou os mains, e a aba aberta só atualiza o tempo que falta uma vez por minuto (escondida, não roda). Os depósitos guardados ficam limitados a 60 dias (ou às duas loterias guardadas), e o pedido do login leva quantos a pessoa já tem (`n|<n>`).
 - O teste de fumaça falha se mensagens recebidas ou o minimapa voltarem a ler o roster, ou se o minimapa parado criar lixo ou vetores. O teste das doações falha se a comparação de um registro grande ficar lenta.
 
 ## Estrutura
@@ -407,21 +428,21 @@ VanguardaDaLuz/                  addon (vai para a pasta AddOns)
            Time (fusos), Protocol (mensagens), Trust (cargos), Text (UTF-8 e links), Alert (alerta de raide),
            Attendance e PresenceCodec (lista de presença e string VDLP1), Professions,
            Members (item level e main/alt), Roster (lista de membros), Together (tempo com a guilda),
-           Kills (abates honrosos), Donations (ouro doado ao banco),
+           Kills (abates honrosos), Donations (ouro doado ao banco), Lottery (loteria),
            Keys (combinação do atalho de teclado), Chat (linhas e canais do bate-papo),
            GameEvents (eventos criados no jogo), BackupCodec (string VDLB1), Recruit (mensagem de recrutamento),
            Version (comparação de versões), Reminders (lembrete antes do evento)
   game/    Store (SavedVariables), Guild, Comm (AceComm), Warning (alerta de raide),
            Presence (lista de presença), GuildProfessions (profissões), GuildMembers (item level e main/alt),
            GuildTogether (tempo com a guilda), GuildKills (abates honrosos),
-           GuildDonations (ouro doado ao banco), Keybind (atalho para abrir o addon), GuildChat (bate-papo),
+           GuildDonations (ouro doado ao banco), GuildLottery (loteria), Keybind (atalho para abrir o addon), GuildChat (bate-papo),
            GuildEvents (eventos criados no jogo), Backup (backup e restauração),
            GuildRecruit (mensagem de recrutamento), VersionCheck (aviso de versão nova),
            EventReminder (lembrete antes do evento), Diagnostics (/vdl status)
   ui/      Theme (identidade do site), painéis reaproveitáveis HomePanel, CalendarPanel, ProfessionsPanel e AdminPanel,
            MembersPanel, ChatPanel, SettingsPanel, MainFrame, ImportDialog, AlertBanner, AlertDialog, WelcomeFrame, MainPrompt, PresenceExport,
            EventDialog (formulário de evento), BackupDialog (gerar e restaurar backup),
-           RecruitDialog (mensagem de recrutamento),
+           RecruitDialog (mensagem de recrutamento), LotteryPanel e LotteryDialog (aba Loteria),
            ProfessionsFrame, GuildTabs (abas e Informações na janela da guilda),
            GuildRoster (texto na lista de membros), MinimapButton,
            GuildMapPins e GuildMinimapPins (membros no mapa e no minimapa),
@@ -453,6 +474,8 @@ scripts/   setup-dev.sh, check.sh, package.sh, install.sh
   together = { ["Nome Sobrenome"] = segundos },
   kills = { ["Nome Sobrenome"] = abatesHonrosos },
   donations = { { w = "Nome Sobrenome", a = cobre, t = horárioAproximado } },  -- depósitos no banco
+  lottery = { deposits = { { w = "Nome Sobrenome", a = cobre, t = horário } },  -- depósitos com o addon
+              lotteries = { { id, at, by, prize, starts, ends } } },           -- a atual e a anterior
   settings = { minimap = { angle, hide }, main = "Nome Sobrenome",
                mainAsked = { ["Nome Sobrenome"] = true }, mainPromptOff = true, -- popup do main
                keybind = "SHIFT-V",                                           -- atalho do addon
@@ -564,6 +587,17 @@ Estes pontos vieram da documentação ou da comunidade e ainda precisam ser conf
 2. Feche e abra o banco de novo: os valores não dobram.
 3. Deposite 1 ouro: o seu valor sobe em 1 ouro em poucos segundos. Outro membro online vê o mesmo valor no Início dele.
 4. Um membro que não abriu o banco faz `/reload` e **Sincronizar**: recebe os depósitos.
+
+### Loteria
+
+1. Como Grão Lorde ou Lorde, abra a aba **Loteria** › **Nova loteria**, escreva o prêmio e as datas e salve. Outro membro online vê a loteria na aba dele em poucos segundos.
+2. Deposite 1 ouro no banco da guilda: em poucos segundos você aparece na lista com 1 bilhete, e o outro membro também vê. Deposite 50 prata duas vezes: passa para 2 bilhetes.
+3. Tente depositar mais ouro do que tem (ou feche o banco antes): nada muda na lista.
+4. Saque ouro do banco: os bilhetes não mudam. O ranking **Ouro** do Início continua como antes.
+5. Com um alt, deposite 1 ouro: os bilhetes somam no nome do main.
+6. **Exportar**: a caixa mostra o nome de cada pessoa uma vez por bilhete, um por linha; cole num site de sorteio.
+7. **Encerrar agora**: a situação muda para "Encerrada" e um depósito depois disso não conta. Crie uma loteria nova: a anterior aparece em **Ver loteria anterior**, com a lista dela.
+8. Um membro que estava offline entra no jogo: recebe a loteria e os depósitos.
 
 ### Menu do minimapa
 

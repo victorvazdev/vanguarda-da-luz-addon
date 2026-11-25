@@ -103,6 +103,8 @@ function Comm.RequestLatest()
   Send("togetherRequest", ns.Protocol.TogetherRequest(), "NORMAL")
   Send("killsRequest", ns.Protocol.KillsRequest(), "NORMAL")
   Send("donationsRequest", ns.Protocol.DonationsRequest(ns.GuildDonations.Count()), "NORMAL")
+  Send("lotteryRequest", ns.Protocol.LotteryRequest(ns.GuildLottery.Count()), "NORMAL")
+  Send("lotteriesRequest", ns.Protocol.LotteriesRequest(), "NORMAL")
   Send("gameEventsRequest", ns.Protocol.GameEventsRequest(), "NORMAL")
   Send("recruitRequest", ns.Protocol.RecruitRequest(), "NORMAL")
   Comm.SendVersion(ns.VersionCheck.Message())
@@ -162,6 +164,20 @@ end
 
 function Comm.SendDonationsList(message)
   Send("donationsList", message, "BULK")
+end
+
+-- Depósito do próprio jogador para a loteria (cada um tem a sua vaga na fila,
+-- para nenhum se perder), depósitos conhecidos repassados e as loterias.
+function Comm.SendLotteryDeposit(message, key)
+  Send("lotteryDeposit:" .. key, message, "NORMAL")
+end
+
+function Comm.SendLotteryList(message)
+  Send("lotteryList", message, "BULK")
+end
+
+function Comm.SendLotteries(message)
+  Send("lotteries", message, "NORMAL")
 end
 
 -- Evento criado ou alterado no jogo pelo próprio jogador (só a última
@@ -307,6 +323,16 @@ function Comm.OnCommReceived(_, prefix, text, distribution, sender)
     ns.GuildEvents.OnRequest()
   elseif message.kind == "position" then
     ns.GuildMap.OnPosition(message, sender)
+  elseif message.kind == "lotteryDeposit" then
+    ns.GuildLottery.OnDeposit(message, sender)
+  elseif message.kind == "lotteryRequest" then
+    ns.GuildLottery.OnRequest(message)
+  elseif message.kind == "lotteryList" then
+    ns.GuildLottery.OnList(message)
+  elseif message.kind == "lotteries" then
+    ns.GuildLottery.OnLotteries(message, sender)
+  elseif message.kind == "lotteriesRequest" then
+    ns.GuildLottery.OnLotteriesRequest()
   elseif message.kind == "recruit" then
     ns.GuildRecruit.OnReceived(message, sender)
   elseif message.kind == "recruitRequest" then

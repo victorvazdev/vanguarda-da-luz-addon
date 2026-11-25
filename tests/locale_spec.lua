@@ -48,6 +48,7 @@ local function UsedKeys()
     { "VanguardaDaLuz/logic/Codec.lua", "Codec%.ERRORS = (%b{})" },
     { "VanguardaDaLuz/logic/Alert.lua", "Alert%.ERRORS = (%b{})" },
     { "VanguardaDaLuz/logic/Recruit.lua", "Recruit%.ERRORS = (%b{})" },
+    { "VanguardaDaLuz/logic/Lottery.lua", "Lottery%.ERRORS = (%b{})" },
     { "VanguardaDaLuz/core/Main.lua", "local HELP = (%b{})" },
     { "VanguardaDaLuz/game/GuildEvents.lua", "GuildEvents%.ERRORS = (%b{})" },
     { "VanguardaDaLuz/game/Backup.lua", "Backup%.ERRORS = (%b{})" },

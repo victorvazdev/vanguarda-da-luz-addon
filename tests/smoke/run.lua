@@ -307,7 +307,8 @@ _G.C_DateAndTime = { GetCurrentCalendarTime = function()
 _G.C_Calendar = nil
 _G.ChatFrame_AddMessageEventFilter = function() end
 _G.hooksecurefunc = function(t, name, fn)
-  if type(t) ~= "table" then return end
+  if type(t) == "string" then t, name, fn = _G, t, name end -- forma global: hooksecurefunc("Nome", fn)
+  if type(t) ~= "table" or not t[name] then return end
   local old = t[name]
   t[name] = function(...)
     old(...)
@@ -315,6 +316,10 @@ _G.hooksecurefunc = function(t, name, fn)
   end
 end
 _G.GetAverageItemLevel = function() return 27.3, 27.3125, 27 end
+-- Ouro do personagem e o depósito no banco (a loteria observa a função).
+local money = 1000000
+_G.GetMoney = function() return money end
+_G.DepositGuildBankMoney = function() end
 local tipLines = {}
 _G.GameTooltip.AddLine = function(_, text) tipLines[#tipLines + 1] = text end
 -- Tooltip de unidades: guarda a função do addon para o teste chamar.
@@ -364,6 +369,9 @@ for line in io.lines(ROOT .. "VanguardaDaLuz_Forever.toc") do
     for _, f in ipairs(files) do assert(loadfile(ROOT .. f))("VanguardaDaLuz", ns) end
   end
 end
+-- O teste usa a versão publicada (anuncia a versão), mesmo com o modo de
+-- desenvolvimento ligado no Config; o modo é testado na seção de versão.
+ns.Config.DEV = false
 
 local ev = frames.events
 -- SavedVariables de uma versão anterior, com a ligação ao calendário do jogo.
@@ -880,6 +888,78 @@ ns.db.together.Fulano, ns.db.donations[#ns.db.donations + 1] = 60, { w = "Fulano
 ev._scripts.OnEvent(ev, "GUILD_ROSTER_UPDATE")
 RunTimers()
 print("quem saiu apagado:", ns.db.kills.Fulano, ns.db.together.Fulano, #ns.db.donations, ns.db.kills["Ana Clara"])
+-- loteria: definida por um Lorde, depósitos com o addon ativo e exportação
+ns.MainFrame.Open("lottery")
+local lp = _G.VanguardaDaLuzMainFrame.panels.lottery
+print("loteria vazia:", lp.prize._text:find("Nenhuma loteria") ~= nil, lp.create._shown, lp.create._enabled,
+  lp.export._enabled, lp.switch._shown)
+Click("Nova loteria")
+local lf = ns.LotteryDialog.form()
+print("loteria formulário:", lf._shown, lf.starts._text, lf.ends._text)
+lf.prize:SetText("  ")
+Click("Salvar")
+print("loteria sem prêmio:", lf.message._text)
+lf.prize:SetText("Montaria rara")
+lf.ends:SetText("01/11/2026")
+Click("Salvar")
+print("loteria fim antes do início:", lf.message._text)
+local commsBeforeLottery = #comms
+lf.ends:SetText("30/11/2026")
+Click("Salvar")
+print("loteria ativada:", lf._shown, #ns.db.lottery.lotteries, ns.db.lottery.lotteries[1].prize,
+  comms[#comms]:match("NORMAL p|") ~= nil, #comms - commsBeforeLottery)
+print("loteria na aba:", lp.prize._text, lp.status._text:find("Ativa") ~= nil, lp.create._enabled, lp.finish._enabled)
+-- o próprio depósito só conta quando o ouro cai o mesmo valor
+commsBeforeLottery = #comms
+_G.DepositGuildBankMoney(25000)
+ev._scripts.OnEvent(ev, "PLAYER_MONEY")
+print("depósito sem o ouro cair:", #ns.db.lottery.deposits)
+money = money - 25000
+ev._scripts.OnEvent(ev, "PLAYER_MONEY")
+print("depósito confirmado:", #ns.db.lottery.deposits, ns.db.lottery.deposits[1].w,
+  comms[#comms]:match("NORMAL m|") ~= nil, #comms - commsBeforeLottery)
+_G.DepositGuildBankMoney(50000)
+clock = clock + ns.Config.LOTTERY_DEPOSIT_WINDOW + 1
+money = money - 50000
+ev._scripts.OnEvent(ev, "PLAYER_MONEY")
+clock = clock - ns.Config.LOTTERY_DEPOSIT_WINDOW - 1
+print("depósito fora do prazo:", #ns.db.lottery.deposits)
+-- depósito de outro membro: só vale o do próprio remetente
+comm.OnCommReceived(comm, "VanguardaDaLuz", ns.Protocol.LotteryDeposit(ns.Donations.Encode({
+  { w = "Ana Clara", a = 30000, t = now - 60 }, { w = "Maren-Forever", a = 999999, t = now - 60 },
+})), "GUILD", "Ana Clara")
+print("depósito de outro:", #ns.db.lottery.deposits)
+print("participantes:", lp.rows[1].name._text, lp.rows[1].value._text, lp.rows[2].name._text,
+  lp.rows[2].value._text, lp.count._text)
+print("meus bilhetes:", lp.mine._text)
+Click("Exportar")
+print("exportação da loteria:", (ns.LotteryDialog.export().edit._text:gsub("\n", " / ")),
+  ns.LotteryDialog.export().summary._text)
+-- pedidos: só responde quem tem mais depósitos; as loterias, só os de confiança
+commsBeforeLottery = #comms
+comm.OnCommReceived(comm, "VanguardaDaLuz", ns.Protocol.LotteryRequest(99), "GUILD", "Dorvan")
+RunTimers()
+print("pedido de quem tem mais depósitos:", #comms - commsBeforeLottery)
+comm.OnCommReceived(comm, "VanguardaDaLuz", ns.Protocol.LotteryRequest(0), "GUILD", "Dorvan")
+comm.OnCommReceived(comm, "VanguardaDaLuz", ns.Protocol.LotteriesRequest(), "GUILD", "Dorvan")
+RunTimers()
+print("loteria repassada:", #comms - commsBeforeLottery, comms[#comms - 1]:match("BULK o|") ~= nil,
+  comms[#comms]:match("NORMAL p|") ~= nil)
+Click("Encerrar agora")
+print("loteria encerrada:", lp.status._text:find("Encerrada") ~= nil, lp.create._enabled, lp.finish._enabled,
+  lp.export._enabled, ns.db.lottery.lotteries[1].ends == now - 1)
+-- loteria nova de outro: só vale de um Lorde
+local nextLottery = { id = now + 100, at = now + 100, by = "Maren-Forever", prize = "Ouro",
+  starts = now, ends = now + 86400 }
+comm.OnCommReceived(comm, "VanguardaDaLuz", ns.Protocol.Lotteries(ns.Lottery.Encode({ nextLottery })), "GUILD",
+  "Ana Clara")
+print("loteria de quem não é Lorde:", #ns.db.lottery.lotteries)
+comm.OnCommReceived(comm, "VanguardaDaLuz", ns.Protocol.Lotteries(ns.Lottery.Encode({ nextLottery })), "GUILD",
+  "Maren-Forever")
+print("loteria de um Lorde:", #ns.db.lottery.lotteries, lp.prize._text, lp.switch._shown, lp.count._text)
+Click("Ver loteria anterior")
+print("loteria anterior:", lp.kicker._text, lp.prize._text, lp.edit._enabled, lp.count._text)
+Click("Ver loteria atual")
 -- aba Membros da janela do addon
 ns.MainFrame.Open("members")
 local mp = _G.VanguardaDaLuzMainFrame.panels.members
@@ -1337,7 +1417,11 @@ _G.GetGuildInfo = function() return "Vanguarda da Luz", "Membro", 5 end
 mb._scripts.OnClick(mb, "RightButton")
 print("menu sem cargo:", MenuLabels(mm))
 ns.MainFrame.Open("settings")
-print("abas sem cargo:", mainFrame.tabs.admin._shown, mainFrame.tabs.settings._rel == mainFrame.tabs.professions)
+print("abas sem cargo:", mainFrame.tabs.admin._shown, mainFrame.tabs.settings._rel == mainFrame.tabs.lottery)
+ns.MainFrame.Open("lottery")
+print("loteria sem cargo:", mainFrame.tabs.lottery._shown, mainFrame.panels.lottery.create._shown,
+  mainFrame.panels.lottery.export._shown, mainFrame.panels.lottery.switch._shown)
+ns.MainFrame.Open("settings")
 ns.MainFrame.Open("chat")
 local chatSemCargo = mainFrame.panels.chat
 print("bate-papo sem cargo:", chatSemCargo.officerTab._shown, chatSemCargo:Channel())
@@ -1419,11 +1503,24 @@ print("versão responde ao antigo:", comms[#comms])
 comm.OnCommReceived(comm, "VanguardaDaLuz", ns.Protocol.Version("0.0.8"), "GUILD", "Dorvan")
 comm.OnCommReceived(comm, "VanguardaDaLuz", ns.Protocol.Version("0.1.0"), "GUILD", "Ana Clara")
 RunTimers()
-print("versão resposta cancelada:", comms[#comms] == comms[versionBefore + 10], #comms - versionBefore)
+print("versão resposta cancelada:", comms[#comms] == comms[versionBefore + 12], #comms - versionBefore)
 comm.OnCommReceived(comm, "VanguardaDaLuz", ns.Protocol.Version("0.2.0"), "GUILD", "Maren-Forever")
 comm.OnCommReceived(comm, "VanguardaDaLuz", ns.Protocol.Version("0.10.0"), "GUILD", "Ana Clara")
 comm.OnCommReceived(comm, "VanguardaDaLuz", ns.Protocol.Version("lixo"), "GUILD", "Ana Clara")
 print("versão mais nova:", ns.VersionCheck.Newest())
+-- modo de desenvolvimento: não anuncia a versão nem responde a quem tem uma mais velha
+ns.Config.DEV = true
+local devBefore = #comms
+ns.Comm.RequestLatest()
+local devSent = false
+for i = devBefore + 1, #comms do
+  if comms[i]:find(" I|", 1, true) then devSent = true end
+end
+local devRequests = #comms
+comm.OnCommReceived(comm, "VanguardaDaLuz", ns.Protocol.Version("0.0.9"), "GUILD", "Dorvan")
+RunTimers()
+print("modo dev:", devSent, #comms - devRequests, ns.Diagnostics.Lines()[1])
+ns.Config.DEV = false
 -- lembrete 15 min antes de um evento confirmado, uma vez só
 ns.db.events.lembrete = { id = "lembrete", title = "Raide | teste", startsAt = now + 600, status = "ativo",
   description = "", organizer = "M", updatedAt = now }

@@ -40,6 +40,15 @@
 --   j|<n>       Pedido: "alguém conhece mais que os <n> depósitos no banco que
 --               eu tenho?" (só responde quem tem mais)
 --   l|<lista>   Depósitos no banco conhecidos (logic/Donations.lua)
+--   m|<lista>   Depósito no banco feito pelo próprio remetente com o addon
+--               ativo, para a loteria (logic/Lottery.lua)
+--   n|<n>       Pedido: "alguém conhece mais que os <n> depósitos da loteria
+--               que eu tenho?" (só responde quem tem mais)
+--   o|<lista>   Depósitos da loteria conhecidos
+--   p|<lista>   Loterias (a atual e a anterior) salvas pelo Grão Lorde ou por
+--               um Lorde (logic/Lottery.lua)
+--   q           Pedido: "alguém me manda as loterias?" (só Grão Lorde e Lordes
+--               respondem)
 --
 -- A AceComm divide e junta as mensagens grandes.
 local _, ns = ...
@@ -146,6 +155,26 @@ function Protocol.DonationsList(payload)
   return "l|" .. payload
 end
 
+function Protocol.LotteryDeposit(payload)
+  return "m|" .. payload
+end
+
+function Protocol.LotteryRequest(count)
+  return "n|" .. (count or 0)
+end
+
+function Protocol.LotteryList(payload)
+  return "o|" .. payload
+end
+
+function Protocol.Lotteries(payload)
+  return "p|" .. payload
+end
+
+function Protocol.LotteriesRequest()
+  return "q"
+end
+
 function Protocol.GameEvents(encoded)
   return "E|" .. encoded
 end
@@ -184,6 +213,8 @@ end
 -- { kind = "togetherRequest" }, { kind = "togetherList", payload },
 -- { kind = "kills", payload }, { kind = "killsRequest" }, { kind = "killsList", payload },
 -- { kind = "donations", payload }, { kind = "donationsRequest", count }, { kind = "donationsList", payload },
+-- { kind = "lotteryDeposit", payload }, { kind = "lotteryRequest", count }, { kind = "lotteryList", payload },
+-- { kind = "lotteries", payload }, { kind = "lotteriesRequest" },
 -- { kind = "gameEvents", encoded, list }, { kind = "gameEventsRequest" },
 -- { kind = "position", payload }, { kind = "recruit", payload },
 -- { kind = "recruitRequest" }, { kind = "version", version } ou nil
@@ -210,6 +241,15 @@ function Protocol.Parse(message)
   if gameKind then return { kind = "gameEvents", encoded = gameEvents, list = gameKind == "C" } end
   if message == "U" then return { kind = "togetherRequest" } end
   if message == "i" then return { kind = "killsRequest" } end
+  if message == "q" then return { kind = "lotteriesRequest" } end
+  local lotteryCount = string.match(message, "^n|(%d+)$")
+  if lotteryCount then return { kind = "lotteryRequest", count = tonumber(lotteryCount) } end
+  local lotteryDeposit = string.match(message, "^m|(%d.*)$")
+  if lotteryDeposit then return { kind = "lotteryDeposit", payload = lotteryDeposit } end
+  local lotteryList = string.match(message, "^o|(%d.*)$")
+  if lotteryList then return { kind = "lotteryList", payload = lotteryList } end
+  local lotteries = string.match(message, "^p|(%d.*)$")
+  if lotteries then return { kind = "lotteries", payload = lotteries } end
   local donationsCount = string.match(message, "^j|(%d+)$")
   if donationsCount then return { kind = "donationsRequest", count = tonumber(donationsCount) } end
   local donations = string.match(message, "^g|(%d.*)$")

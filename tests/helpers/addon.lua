@@ -31,6 +31,7 @@ local FILES = {
   "logic/BackupCodec.lua",
   "logic/MapPositions.lua",
   "logic/Recruit.lua",
+  "logic/Lottery.lua",
   "logic/Version.lua",
   "logic/Reminders.lua",
 }

@@ -13,6 +13,7 @@
 --   together = { [personagem] = segundos },                       -- logic/Together.lua
 --   kills = { [personagem] = abates honrosos },                   -- logic/Kills.lua
 --   donations = { { w = quem, a = cobre, t = horário aproximado } }, -- logic/Donations.lua
+--   lottery = { deposits = { { w, a, t } }, lotteries = { atual, anterior } }, -- logic/Lottery.lua
 --   settings = { minimap = { angle, hide }, main = personagem,
 --                mainAsked = { [personagem] = true },  -- responderam "Não" ao popup do main
 --                mainPromptOff = true,                 -- "Não perguntar mais"
