@@ -72,7 +72,9 @@ function GuildMinimapPins.Draw(force)
   me.north, me.west, me.instance = north, west, instance
   local count = 0
   local halfW, halfH = width / 2, height / 2
-  local level = (minimap:GetFrameLevel() or 0) + 5
+  -- Acima dos ícones do minimapa, inclusive os de outros addons (o Questie
+  -- fixa os dele perto de 2016).
+  local level = math.max((minimap:GetFrameLevel() or 0) + 5, ns.Config.MAP_PIN_LEVEL)
   for _, item in ipairs(list) do
     local x, y = ns.MapPositions.MinimapPoint(me, ns.GuildMap.World(item.position), radius, facing, square)
     if x then

@@ -80,6 +80,16 @@ ns.Config = {
   MAP_EXPIRE = 75,
   MAP_PIN_SIZE = 12,
   MINIMAP_PIN_SIZE = 8, -- quadrado no minimapa
+  -- Nível mínimo dos quadrados no minimapa, para ficarem acima dos ícones de
+  -- outros addons: o Questie fixa os dele em 2016 até perto de 2100 (o máximo
+  -- do jogo é 10000).
+  MAP_PIN_LEVEL = 3000,
+  -- No mapa-múndi, os quadrados ficam este tanto acima da área de rolagem do
+  -- mapa, acima de todos os ícones (o OpenMap sobe os dele e os do Questie
+  -- acima da arte), mas abaixo das barras e alças do OpenMap, que ficam 9000
+  -- acima (até 9900).
+  MAP_PIN_ABOVE = 8900,
+  MAP_PIN_MAX_LEVEL = 9890,
   MAP_VISIBLE_REFRESH = 1, -- segundos até refazer a lista de membros no mapa sem mudanças
   NAMEPLATE_ICON_SIZE = 20, -- logo na placa de nome dos membros por perto
   -- Com marcador de alvo, o addon desenha o marcador no tamanho do logo e o

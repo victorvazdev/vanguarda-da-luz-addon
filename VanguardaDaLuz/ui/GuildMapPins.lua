@@ -27,6 +27,13 @@ local REDRAW_INTERVAL = 1    -- redesenho mesmo sem mudanças (tempo no tooltip)
 local FALLBACK_COLOR = { r = 0.2, g = 1, b = 0.4 }
 
 local map, canvas, driver
+-- Camada dos quadrados: filha da área de rolagem do mapa (não da tela), que
+-- recorta o que fica dentro dela. Um quadro que recorta é desenhado como um
+-- bloco no nível dele: o OpenMap põe os ícones dele num quadro assim, filho
+-- da área de rolagem, e um quadrado dentro da tela (nível 3) ficava embaixo
+-- do bloco todo, mesmo com nível maior (confirmado no jogo). Sem a área de
+-- rolagem, os quadrados ficam na tela, como antes.
+local layer
 local pins = {}
 local drawn = {} -- assinatura do último desenho
 
@@ -108,9 +115,15 @@ local function OpenMap()
   return nil
 end
 
--- Nível dos quadrados: acima da tela do mapa e, com o OpenMap, da arte dele.
+-- Nível dos quadrados: perto do topo da área do mapa, acima de todos os
+-- ícones (os da Blizzard, os do Questie e os do OpenMap, que ele sobe acima da
+-- arte), mas abaixo das barras do OpenMap; com o OpenMap, também acima da
+-- arte dele.
 local function PinLevel(openMap)
-  local level = (canvas:GetFrameLevel() or 0) + 2000
+  local area = map and map.ScrollContainer
+  if type(area) ~= "table" then area = canvas end
+  local base = (area.GetFrameLevel and area:GetFrameLevel()) or 0
+  local level = math.min(base + ns.Config.MAP_PIN_ABOVE, ns.Config.MAP_PIN_MAX_LEVEL)
   if openMap and type(openMap.ArtTopLevel) == "function" then
     local ok, top = pcall(openMap.ArtTopLevel)
     if ok and type(top) == "number" and top >= level then level = top + 1 end
@@ -136,7 +149,7 @@ local function Place(position, mapID, openMap)
 end
 
 local function CreatePin(i)
-  pins[i] = GuildMapPins.NewPin(canvas, ns.Config.MAP_PIN_SIZE)
+  pins[i] = GuildMapPins.NewPin(layer or canvas, ns.Config.MAP_PIN_SIZE)
   return pins[i]
 end
 
@@ -159,15 +172,22 @@ function GuildMapPins.Draw()
   local count = 0
   local openMap = OpenMap()
   local level = PinLevel(openMap)
+  if layer then
+    layer:SetFrameLevel(level)
+    level = level + 1
+  end
+  -- Na camada, o quadrado não acompanha a escala da tela: tamanho fixo. Na
+  -- tela, a escala inversa do zoom mantém o tamanho. A distância na tela vira
+  -- `zoom` vezes maior nas duas formas.
+  local scale = layer and 1 or 1 / zoom
   for _, item in ipairs(ns.GuildMap.Visible()) do
     local x, y = Place(item.position, mapID, openMap)
     if x then
       count = count + 1
       local pin = pins[count] or CreatePin(count)
-      local scale = 1 / zoom
       pin:SetScale(scale)
       pin:ClearAllPoints()
-      pin:SetPoint("CENTER", canvas, "TOPLEFT", x * width / scale, -y * height / scale)
+      pin:SetPoint("CENTER", canvas, "TOPLEFT", x * width * zoom, -y * height * zoom)
       pin:SetFrameLevel(level)
       GuildMapPins.Paint(pin, item)
       pin:Show()
@@ -199,13 +219,20 @@ local function Setup()
   map = ns.Flavor.WorldMap()
   canvas = map and map.GetCanvas and map:GetCanvas()
   if not canvas then return end
+  local area = map.ScrollContainer
+  if type(area) == "table" and area.GetObjectType then
+    layer = CreateFrame("Frame", nil, area)
+    layer:SetAllPoints(area)
+    if layer.SetClipsChildren then layer:SetClipsChildren(true) end
+    layer:EnableMouse(false)
+  end
   -- O quadro de conferência é filho da tela do mapa: só roda com o mapa aberto.
   driver = CreateFrame("Frame", nil, canvas)
   driver:SetSize(1, 1)
   driver:SetPoint("TOPLEFT")
   driver:SetScript("OnUpdate", Check)
   driver:SetScript("OnShow", function() drawn.stale = true end)
-  GuildMapPins.driver, GuildMapPins.pins = driver, pins -- para o teste de fumaça
+  GuildMapPins.driver, GuildMapPins.pins, GuildMapPins.layer = driver, pins, layer -- para o teste de fumaça
 end
 
 function GuildMapPins.Init()

@@ -82,7 +82,7 @@ Event calendar, attendance, professions, guild rankings and raid alerts for memb
 ### Guild map
 - Online members with the addon show on the world map as a square in their class color, with name, level, rank and zone on mouseover.
 - They show on zone, continent and whole-world maps, and also with the **OpenMap** addon's seamless map.
-- They also show on the minimap when they are close, following the minimap zoom and rotation. On both maps, members in your group are left out, since Blizzard already shows them.
+- They also show on the minimap when they are close, following the minimap zoom and rotation. The squares stay above other map icons, including icons from other addons such as Questie and OpenMap. On both maps, members in your group are left out, since Blizzard already shows them.
 - Sharing your position, showing members on the map and showing them on the minimap can each be turned off in Settings.
 
 ### Guild rankings
@@ -152,6 +152,13 @@ Found a bug or have a suggestion? Talk to an officer in game or on the guild's D
 
 **Discord:** https://discord.gg/uGyPjtEsBw
 
+```
+
+## Changelog da versão 0.9.2
+
+```markdown
+### Fixes
+- Guild member squares on the world map and minimap now stay above every other icon, including icons from addons such as Questie and OpenMap.
 ```
 
 ## Changelog da versão 0.9.1

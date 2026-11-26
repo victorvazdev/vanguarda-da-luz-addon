@@ -247,6 +247,10 @@ mapCanvas.GetFrameLevel = function() return 5 end
 local shownMap = 10
 _G.WorldMapFrame = Mock("WorldMapFrame")
 _G.WorldMapFrame.GetCanvas = function() return mapCanvas end
+-- área de rolagem do mapa: os quadrados ficam numa camada filha dela
+local mapScroll = Mock("mapScroll")
+mapScroll.GetFrameLevel = function() return 2 end
+_G.WorldMapFrame.ScrollContainer = mapScroll
 _G.WorldMapFrame.GetMapID = function() return shownMap end
 local myMap = { map = 10, x = 0.5, y = 0.25 }
 local vectorsMade = 0 -- vetores do mapa criados (cada um custa memória no jogo)
@@ -1083,6 +1087,9 @@ print("tooltip do mapa:", table.concat(tipLines, " / "))
 ns.GuildMinimapPins.driver._scripts.OnUpdate(ns.GuildMinimapPins.driver, 1)
 local miniPin = ns.GuildMinimapPins.pins[1]
 print("ponto no minimapa:", ns.GuildMinimapPins.count, miniPin._shown, miniPin._x, miniPin._y, miniPin.item.name)
+-- acima dos ícones de outros addons (o Questie fixa os dele perto de 2016)
+local mapLayer = ns.GuildMapPins.layer
+print("nível dos pontos:", mapPin._level, miniPin._level, "camada", mapLayer and mapLayer._level)
 cvars.rotateMinimap, facing = "1", math.pi
 ns.GuildMinimapPins.Draw()
 print("minimapa girado:", ns.GuildMinimapPins.count, miniPin._x, miniPin._y)
