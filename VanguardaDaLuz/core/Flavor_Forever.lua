@@ -758,6 +758,35 @@ function Flavor.NamePlate(unit)
   return plate
 end
 
+-- A unidade tem marcador de alvo? Nas placas de nome o jogo devolve o índice
+-- do marcador como valor secreto: não dá para ler nem comparar, mas type()
+-- funciona ("number" com marcador, "nil" sem), como faz o EllesmereUI.
+function Flavor.HasRaidTarget(unit)
+  if not GetRaidTargetIndex then return false end
+  local ok, index = pcall(GetRaidTargetIndex, unit)
+  return ok and type(index) == "number"
+end
+
+-- Põe na textura o símbolo do marcador de alvo da unidade. O índice
+-- secreto vai direto para SetRaidTargetIconTexture, que o aceita (o
+-- EllesmereUI faz igual). Retorna false se não deu.
+function Flavor.SetRaidTargetTexture(texture, unit)
+  if not (GetRaidTargetIndex and SetRaidTargetIconTexture) then return false end
+  local ok = pcall(function()
+    texture:SetTexture("Interface\\TargetingFrame\\UI-RaidTargetingIcons")
+    SetRaidTargetIconTexture(texture, GetRaidTargetIndex(unit))
+  end)
+  return ok
+end
+
+-- Marcador de alvo na placa de nome da Blizzard: o quadro e o ícone (nil em
+-- placas de outros addons).
+function Flavor.NamePlateMarker(plate)
+  local frame = plate and plate.UnitFrame and plate.UnitFrame.RaidTargetFrame
+  if type(frame) ~= "table" then return nil end
+  return frame, frame.RaidTargetIcon or frame
+end
+
 -- Unidades com placa de nome visível agora ("nameplate1", ...).
 function Flavor.NamePlateUnits()
   local units = {}

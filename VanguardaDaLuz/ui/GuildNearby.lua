@@ -10,6 +10,9 @@
 -- as placas de aliados ligadas (Shift+V). Em masmorras e raides as placas de
 -- aliados são protegidas e o logo não aparece. O logo é um quadro do addon
 -- ancorado na placa; o addon não mexe nos quadros nem nos textos da Blizzard.
+-- Com um marcador de alvo (caveira, xis...) na unidade, o addon desenha o
+-- próprio marcador no tamanho do logo, no lugar do marcador da placa (em cima
+-- do nome, cobrindo o menor), e o logo fica menor, em cima dele.
 --
 -- Opções em db.settings.nearby: { plates = false, tooltip = false } desligam;
 -- scale = tamanho do logo (1 = Config.NAMEPLATE_ICON_SIZE, até 3).
@@ -78,6 +81,8 @@ local function Logo()
   return ns.path .. "assets\\logo-64"
 end
 
+-- Quadro do logo da placa, com o quadro do marcador de alvo do addon como
+-- filho (esconder o logo esconde o marcador).
 local function Icon(plate)
   local icon = icons[plate]
   if icon then return icon end
@@ -86,8 +91,40 @@ local function Icon(plate)
   texture:SetAllPoints()
   texture:SetTexture(Logo())
   icon:EnableMouse(false)
+  local mark = CreateFrame("Frame", nil, icon)
+  mark.texture = mark:CreateTexture(nil, "OVERLAY")
+  mark.texture:SetAllPoints()
+  mark:EnableMouse(false)
+  mark:Hide()
+  icon.mark = mark
   icons[plate] = icon
   return icon
+end
+
+-- Mostra o marcador do addon no lugar do marcador da placa. Retorna o quadro,
+-- ou nil se não deu para desenhar.
+local function ShowMark(icon, plate, unit, size)
+  local mark = icon.mark
+  if not ns.Flavor.SetRaidTargetTexture(mark.texture, unit) then
+    mark:Hide()
+    return nil
+  end
+  mark:SetSize(size, size)
+  mark:ClearAllPoints()
+  local frame, marker = ns.Flavor.NamePlateMarker(plate)
+  local name = plate.UnitFrame and plate.UnitFrame.name
+  if marker then
+    -- Centrado no marcador da Blizzard, acima dele, para cobri-lo.
+    mark:SetPoint("CENTER", marker, "CENTER", 0, 0)
+    local level = frame.GetFrameLevel and frame:GetFrameLevel()
+    if type(level) == "number" then mark:SetFrameLevel(level + 5) end
+  elseif name and name.IsShown and name:IsShown() then
+    mark:SetPoint("BOTTOM", name, "TOP", 0, 2)
+  else
+    mark:SetPoint("BOTTOM", plate, "TOP", 0, 0)
+  end
+  mark:Show()
+  return mark
 end
 
 -- A unidade é um membro da guilda do addon? O jogo diz (UnitIsInMyGuild) e o
@@ -115,16 +152,23 @@ function GuildNearby.Update(unit)
     return
   end
   local icon = Icon(plate)
-  local size = ns.Config.NAMEPLATE_ICON_SIZE * GuildNearby.Scale()
-  icon:SetSize(size, size)
   icon:ClearAllPoints()
-  -- Em cima do nome da placa, se ela tiver um; senão, no topo da placa.
+  local size = ns.Config.NAMEPLATE_ICON_SIZE * GuildNearby.Scale()
+  -- Com marcador de alvo: o marcador do addon no tamanho do logo e o logo
+  -- menor, em cima dele.
+  local mark = ns.Flavor.HasRaidTarget(unit) and ShowMark(icon, plate, unit, size)
+  if not mark then icon.mark:Hide() end
   local name = plate.UnitFrame and plate.UnitFrame.name
-  if name and name.IsShown and name:IsShown() then
+  if mark then
+    size = math.floor(size * ns.Config.NAMEPLATE_MARKED_ICON_RATIO + 0.5)
+    icon:SetPoint("BOTTOM", mark, "TOP", 0, 2)
+  elseif name and name.IsShown and name:IsShown() then
+    -- Em cima do nome da placa, se ela tiver um; senão, no topo da placa.
     icon:SetPoint("BOTTOM", name, "TOP", 0, 2)
   else
     icon:SetPoint("BOTTOM", plate, "TOP", 0, 0)
   end
+  icon:SetSize(size, size)
   icon:Show()
   shown[unit] = icon
 end
@@ -174,6 +218,7 @@ function GuildNearby.Init()
   events:RegisterEvent("NAME_PLATE_UNIT_ADDED")
   events:RegisterEvent("NAME_PLATE_UNIT_REMOVED")
   events:RegisterEvent("PLAYER_GUILD_UPDATE")
+  events:RegisterEvent("RAID_TARGET_UPDATE") -- marcador posto ou tirado: o logo muda de altura
   GuildNearby.events = events -- para o teste de fumaça
   ns.Flavor.HookUnitTooltip(OnTooltip)
 end

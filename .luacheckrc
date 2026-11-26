@@ -32,7 +32,7 @@ read_globals = {
   "GetGuildRosterMOTD", "GetGuildInfoText",
   "SetOverrideBindingClick", "ClearOverrideBindings", "GetBindingText", "GetBindingAction",
   "issecretvalue", "issecrettable", "canaccesstable", "SetItemRef", "ChatEdit_InsertLink", "date", "time", "CanEditMOTD", "CanEditGuildInfo", "CanGuildInvite", "C_Map", "UnitOnTaxi", "UnitPosition", "GetPVPLifetimeStats", "QueryGuildBankLog", "MAX_GUILDBANK_TABS", "GetNumGuildBankMoneyTransactions", "GetGuildBankMoneyTransaction", "GetCoinTextureString", "UpdateAddOnMemoryUsage", "GetAddOnMemoryUsage", "C_CurrencyInfo", "CreateVector2D", "C_Minimap", "GetCVar", "GetPlayerFacing",
-  "GetMinimapShape", "UnitIsPlayer", "UnitIsInMyGuild", "C_NamePlate", "TooltipDataProcessor", "IsAltKeyDown", "IsControlKeyDown", "IsShiftKeyDown", "IsMetaKeyDown",
+  "GetMinimapShape", "UnitIsPlayer", "UnitIsInMyGuild", "GetRaidTargetIndex", "SetRaidTargetIconTexture", "C_NamePlate", "TooltipDataProcessor", "IsAltKeyDown", "IsControlKeyDown", "IsShiftKeyDown", "IsMetaKeyDown",
 }
 
 files["tests/"] = { std = "+busted" }

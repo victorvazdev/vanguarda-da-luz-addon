@@ -99,7 +99,7 @@ Event calendar, attendance, professions, guild rankings and raid alerts for memb
 - Lightweight: nothing runs on a timer, and deposits are kept for 60 days (or as long as they belong to the current or previous lottery).
 
 ### Members nearby
-- The guild logo shows above the nameplate of guild members near you (with friendly nameplates on), and their tooltip shows rank, item level and main/alt.
+- The guild logo shows above the nameplate of guild members near you (with friendly nameplates on), and their tooltip shows rank, item level and main/alt. When a member has a target marker (skull, cross...), the marker shows at the logo size with a smaller logo above it.
 - The logo size can be raised up to three times the default in Settings.
 
 ### Guild chat
@@ -152,6 +152,13 @@ Found a bug or have a suggestion? Talk to an officer in game or on the guild's D
 
 **Discord:** https://discord.gg/uGyPjtEsBw
 
+```
+
+## Changelog da versão 0.9.1
+
+```markdown
+### Fixes
+- The guild logo on a guild member's nameplate no longer covers their target marker (skull, cross...): while the member is marked, the marker shows at the logo size and a smaller logo sits above it.
 ```
 
 ## Changelog da versão 0.9.0

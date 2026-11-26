@@ -82,6 +82,9 @@ ns.Config = {
   MINIMAP_PIN_SIZE = 8, -- quadrado no minimapa
   MAP_VISIBLE_REFRESH = 1, -- segundos até refazer a lista de membros no mapa sem mudanças
   NAMEPLATE_ICON_SIZE = 20, -- logo na placa de nome dos membros por perto
+  -- Com marcador de alvo, o addon desenha o marcador no tamanho do logo e o
+  -- logo fica em cima dele, com esta fração do tamanho.
+  NAMEPLATE_MARKED_ICON_RATIO = 0.6,
 
   -- Alerta de raide.
   ALERT_MAX_CHARS = 200,          -- tamanho máximo do texto, em caracteres

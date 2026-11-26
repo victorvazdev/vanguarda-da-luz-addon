@@ -1159,6 +1159,36 @@ GN.events._scripts.OnEvent(GN.events, "NAME_PLATE_UNIT_ADDED", "nameplate2")
 local plateIcon = GN.icons[plates.nameplate1]
 print("logo na placa:", plateIcon._shown, plateIcon._rel == plates.nameplate1.UnitFrame.name,
   GN.icons[plates.nameplate2] == nil)
+-- Marcador de alvo: o logo sobe para cima dele (ou um espaço acima do nome
+-- sem o quadro do marcador) e volta ao tirar.
+local marks = {}
+rawset(plateIcon, "SetSize", function(self, w) self._w = w end)
+_G.GetRaidTargetIndex = function(unit) return marks[unit] end
+local markIndex
+_G.SetRaidTargetIconTexture = function(_, index) markIndex = index end
+marks.nameplate1 = 8
+-- no jogo o índice vem secreto: só type() funciona
+local oldSecret = _G.issecretvalue
+_G.issecretvalue = function(v) return v == 8 or (oldSecret and oldSecret(v)) or false end
+GN.events._scripts.OnEvent(GN.events, "RAID_TARGET_UPDATE")
+local mark = plateIcon.mark
+rawset(mark, "SetSize", function(self, w) self._w = w end)
+GN.events._scripts.OnEvent(GN.events, "RAID_TARGET_UPDATE")
+local noMarkerFrame = { mark._shown, mark._w, mark._rel == plates.nameplate1.UnitFrame.name, plateIcon._rel == mark,
+  plateIcon._w, markIndex }
+local markerFrame = Mock("raidTarget")
+local raidFrame = Mock("raidTargetFrame")
+raidFrame:SetFrameLevel(7)
+raidFrame.RaidTargetIcon = markerFrame
+plates.nameplate1.UnitFrame.RaidTargetFrame = raidFrame
+GN.events._scripts.OnEvent(GN.events, "RAID_TARGET_UPDATE")
+local onMarker = { mark._rel == markerFrame, mark._level }
+marks.nameplate1 = nil
+GN.events._scripts.OnEvent(GN.events, "RAID_TARGET_UPDATE")
+_G.issecretvalue = oldSecret
+print("logo e marcador:", table.concat({ tostring(noMarkerFrame[1]), noMarkerFrame[2], tostring(noMarkerFrame[3]),
+  tostring(noMarkerFrame[4]), noMarkerFrame[5], noMarkerFrame[6] }, " "), onMarker[1], onMarker[2],
+  plateIcon._rel == plates.nameplate1.UnitFrame.name, plateIcon._w, plateIcon._shown, mark._shown)
 GN.SetPlates(false)
 print("placa sem logo:", plateIcon._shown, ns.db.settings.nearby.plates)
 GN.SetPlates(true)
