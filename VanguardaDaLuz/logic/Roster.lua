@@ -51,11 +51,20 @@ function Roster.MainText(row)
   return string.format(ns.L["Alt de %s"], row.main)
 end
 
--- `options` = { onlineOnly }.
+-- Personagem marcado como main da própria conta.
+function Roster.IsMain(row)
+  return row.main ~= nil and row.main == row.name
+end
+
+-- `options` = { onlineOnly, mainsOnly }. Com `mainsOnly`, só quem é o main da
+-- própria conta; sem main marcado (ou sem o addon), fica de fora.
 function Roster.Filter(rows, options)
+  options = options or {}
   local result = {}
   for _, row in ipairs(rows) do
-    if not (options and options.onlineOnly) or row.online then result[#result + 1] = row end
+    if (not options.onlineOnly or row.online) and (not options.mainsOnly or Roster.IsMain(row)) then
+      result[#result + 1] = row
+    end
   end
   return result
 end

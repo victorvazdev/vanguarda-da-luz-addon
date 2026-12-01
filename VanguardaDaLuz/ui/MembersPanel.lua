@@ -144,12 +144,13 @@ end
 function Panel:Refresh()
   local options = self.options
   self.online:SetText(options.onlineOnly and L["Mostrar: só online"] or L["Mostrar: todos"])
+  self.mains:SetText(options.mainsOnly and L["Personagens: só mains"] or L["Personagens: todos"])
   -- Botão de convite só para quem tem a permissão; a dica ocupa o lugar dele.
   ns.GuildInviteButton.Refresh()
   local canInvite = self.invite:IsShown()
   self.hint:ClearAllPoints()
   self.hint:SetPoint("RIGHT", self.count, "LEFT", -12, 0)
-  self.hint:SetPoint("LEFT", canInvite and self.invite or self.online, "RIGHT", 12, 0)
+  self.hint:SetPoint("LEFT", canInvite and self.invite or self.mains, "RIGHT", 12, 0)
   -- A bolinha do título acende na ordem padrão.
   self.reset.dot:SetColorTexture(unpack(Theme.colors[options.sort and "goldDeep" or "goldLight"]))
   for _, column in ipairs(self.cols) do
@@ -174,7 +175,8 @@ function Panel:Refresh()
     self.count:SetText("")
     ns.Guild.RequestRoster()
   else
-    self.empty:SetText(#list == 0 and L["Nenhum membro online."] or "")
+    local empty = options.mainsOnly and L["Nenhum membro com esses filtros."] or L["Nenhum membro online."]
+    self.empty:SetText(#list == 0 and empty or "")
     local online = 0
     for _, data in ipairs(all) do if data.online then online = online + 1 end end
     self.count:SetText(string.format(L["%d membro(s)"], #all) .. "  ·  " .. string.format(L["%d online"], online))
@@ -209,7 +211,8 @@ end
 -- `inGuildWindow`: o painel cobre a aba Membros da janela da guilda (o botão
 -- de convite aciona o da Blizzard; na janela do addon, abre a da guilda).
 function MembersPanel.Create(parent, width, height, hidden, inGuildWindow)
-  local self = setmetatable({ options = { onlineOnly = false }, rows = {}, headers = {}, cols = {} }, Panel)
+  local options = { onlineOnly = false, mainsOnly = false }
+  local self = setmetatable({ options = options, rows = {}, headers = {}, cols = {} }, Panel)
   for _, column in ipairs(COLUMNS) do
     if not (hidden and hidden[column.key]) then self.cols[#self.cols + 1] = column end
   end
@@ -238,14 +241,23 @@ function MembersPanel.Create(parent, width, height, hidden, inGuildWindow)
   end)
   self.online = online
 
+  -- Só os personagens marcados como main da própria conta.
+  local mains = Theme.Button(frame, L["Personagens: todos"], "outline", 160)
+  mains:SetPoint("LEFT", online, "RIGHT", 8, 0)
+  mains:SetScript("OnClick", function()
+    self.options.mainsOnly = not self.options.mainsOnly
+    self:Refresh()
+  end)
+  self.mains = mains
+
   local invite = Theme.Button(frame, L["Convidar para a guilda"], "outline", 180)
-  invite:SetPoint("LEFT", online, "RIGHT", 8, 0)
+  invite:SetPoint("LEFT", mains, "RIGHT", 8, 0)
   invite:Hide()
   self.invite = invite
   self.inviteLink = ns.GuildInviteButton.Attach(invite, frame, inGuildWindow and "invite" or "open")
 
   local hint = Theme.Text(frame, "small", "textMuted")
-  hint:SetPoint("LEFT", online, "RIGHT", 12, 0)
+  hint:SetPoint("LEFT", mains, "RIGHT", 12, 0)
   hint:SetWordWrap(false)
   hint:SetText(L["Clique direito num membro: sussurrar ou convidar"])
   self.hint = hint

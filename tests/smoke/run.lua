@@ -1041,7 +1041,7 @@ print("convite com a guilda aberta:", mp.invite._shown, addonInvite.button._show
 mp.invite._scripts.OnClick(mp.invite)
 canInvite = false
 mp:Refresh()
-print("sem permissão convite:", mp.invite._shown, mp.hint._rel == mp.online, addonInvite.button._shown)
+print("sem permissão convite:", mp.invite._shown, mp.hint._rel == mp.mains, addonInvite.button._shown)
 canInvite = true
 _G.CommunitiesFrame:Hide()
 mp:Refresh()
@@ -1302,6 +1302,20 @@ print("ordem padrão pela bolinha:", mp.options.sort == nil, mp.headers.level.ar
   mp.rows[1].level._text, mp.rows[2].level._text, mp.rows[3].level._text)
 mp.online._scripts.OnClick(mp.online)
 print("membros só online:", mp.online._text, mp.rows[3]._shown)
+local savedAna = ns.db.members["Ana Clara"]
+ns.db.members["Ana Clara"] = { t = 1, i = 200, m = "Ana Clara" } -- main, offline
+mp.mains._scripts.OnClick(mp.mains)
+local mainNames = {}
+for _, r in ipairs(mp.rows) do if r._shown then mainNames[#mainNames + 1] = r.data.name end end
+print("membros só mains:", mp.mains._text, table.concat(mainNames, ","), mp.empty._text)
+mp.online._scripts.OnClick(mp.online)
+mainNames = {}
+for _, r in ipairs(mp.rows) do if r._shown then mainNames[#mainNames + 1] = r.data.name end end
+print("mains todos online e offline:", table.concat(mainNames, ","))
+mp.mains._scripts.OnClick(mp.mains)
+mp.online._scripts.OnClick(mp.online)
+ns.db.members["Ana Clara"] = savedAna
+print("membros sem filtro de mains:", mp.mains._text, mp.online._text)
 -- Bate-papo: histórico da guilda com nome, alt e links; canal de oficiais
 ns.GuildChat.OnEvent(nil, "CHAT_MSG_GUILD", "ao vivo www.ao.vivo", "Maren-Forever",
   nil, nil, nil, nil, nil, nil, nil, nil, nil, "Player-2")

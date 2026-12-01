@@ -75,7 +75,7 @@ Event calendar, attendance, professions, guild rankings and raid alerts for memb
 
 ### Members
 - A **Members** list with each member's name in class color, level, item level, main/alt, zone and rank. Offline members show how long ago they last logged in ("Offline · 3 d ago").
-- Click a column title to sort, and the dot at the top of the first column to go back to the default order. Show everyone or online members only.
+- Click a column title to sort, and the dot at the top of the first column to go back to the default order. Show everyone or online members only, and all characters or mains only.
 - Right-click a member to whisper, invite to your group or request to join theirs, following Blizzard's rule. Members whose rank can invite also get an **Invite to guild** button.
 - It also replaces the guild window's Members tab, with a button to open Blizzard's original list (for promoting, demoting, removing and notes).
 
@@ -152,6 +152,13 @@ Found a bug or have a suggestion? Talk to an officer in game or on the guild's D
 
 **Discord:** https://discord.gg/uGyPjtEsBw
 
+```
+
+## Changelog da versão 0.10.0
+
+```markdown
+### New
+- The Members list has a new toggle to show only the characters marked as main.
 ```
 
 ## Changelog da versão 0.9.2
