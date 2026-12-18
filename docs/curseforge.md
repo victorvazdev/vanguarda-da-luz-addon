@@ -154,6 +154,13 @@ Found a bug or have a suggestion? Talk to an officer in game or on the guild's D
 
 ```
 
+## Changelog da versão 0.10.1
+
+```markdown
+### Changes
+- No changes to the addon. This file only tests the new automated publishing.
+```
+
 ## Changelog da versão 0.10.0
 
 ```markdown
