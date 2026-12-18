@@ -1,0 +1,93 @@
+name: Release
+
+# Publica no CurseForge quando uma tag vX.Y.Z é enviada.
+#   v0.11.0        -> release
+#   v0.11.0-beta.1 -> beta
+#   v0.11.0-alpha.1 -> alpha
+# A tag precisa bater com "## Version" do .toc.
+# O job "publish" usa o Environment "curseforge": configure ali os
+# "Required reviewers" para que uma pessoa aprove cada publicação.
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    needs: check
+    runs-on: ubuntu-latest
+    environment: curseforge
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Conferir tag x .toc e definir tipo de release
+        id: meta
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          TOC_VERSION="$(sed -n 's/^## Version: *//p' VanguardaDaLuz/VanguardaDaLuz_Forever.toc | tr -d '\r')"
+          BASE="${TAG#v}"; BASE="${BASE%%-*}"
+          if [ "$BASE" != "$TOC_VERSION" ]; then
+            echo "Tag $TAG não bate com a versão do .toc ($TOC_VERSION)" >&2; exit 1
+          fi
+          case "$TAG" in
+            *-alpha*) TYPE=alpha ;;
+            *-beta*)  TYPE=beta ;;
+            *)        TYPE=release ;;
+          esac
+          echo "type=$TYPE" >> "$GITHUB_OUTPUT"
+          echo "version=$TOC_VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Changelog (commits desde a tag anterior)
+        run: |
+          PREV="$(git describe --tags --abbrev=0 "${GITHUB_REF_NAME}^" 2>/dev/null || true)"
+          RANGE="${PREV:+$PREV..}${GITHUB_REF_NAME}"
+          git log --no-merges --pretty='- %s' "$RANGE" > changelog.md
+          [ -s changelog.md ] || echo "- Sem alterações listadas." > changelog.md
+          cat changelog.md
+
+      - name: Pacote
+        run: scripts/package.sh
+
+      - name: Enviar ao CurseForge
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_PROJECT_ID: ${{ vars.CF_PROJECT_ID }}
+          CF_GAME_VERSION: ${{ vars.CF_GAME_VERSION }}
+          RELEASE_TYPE: ${{ steps.meta.outputs.type }}
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          set -euo pipefail
+          : "${CF_API_TOKEN:?secret CF_API_TOKEN ausente}"
+          : "${CF_PROJECT_ID:?variável CF_PROJECT_ID ausente}"
+          : "${CF_GAME_VERSION:?variável CF_GAME_VERSION ausente (ex.: 1.60.1)}"
+          API="https://wow.curseforge.com/api"
+
+          curl -fsS -H "X-Api-Token: $CF_API_TOKEN" "$API/game/versions" > versions.json
+          IDS="$(jq -c --arg v "$CF_GAME_VERSION" '[.[] | select(.name == $v) | .id]' versions.json)"
+          COUNT="$(jq 'length' <<<"$IDS")"
+          if [ "$COUNT" != "1" ]; then
+            echo "Esperava 1 versão de jogo '$CF_GAME_VERSION', achei $COUNT:" >&2
+            jq -c --arg v "$CF_GAME_VERSION" '.[] | select(.name == $v)' versions.json >&2
+            exit 1
+          fi
+
+          METADATA="$(jq -nc \
+            --rawfile changelog changelog.md \
+            --arg type "$RELEASE_TYPE" \
+            --arg name "VanguardaDaLuz-$VERSION" \
+            --argjson gv "$IDS" \
+            '{changelog:$changelog, changelogType:"markdown", displayName:$name, gameVersions:$gv, releaseType:$type}')"
+
+          curl -fsS -X POST \
+            -H "X-Api-Token: $CF_API_TOKEN" \
+            --form-string "metadata=$METADATA" \
+            -F "file=@dist/VanguardaDaLuz-$VERSION.zip" \
+            "$API/projects/$CF_PROJECT_ID/upload-file"
