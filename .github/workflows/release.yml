@@ -82,7 +82,7 @@ jobs:
           METADATA="$(jq -nc \
             --rawfile changelog changelog.md \
             --arg type "$RELEASE_TYPE" \
-            --arg name "VanguardaDaLuz-$VERSION" \
+            --arg name "VanguardaDaLuz-$VERSION.zip" \
             --argjson gv "$IDS" \
             '{changelog:$changelog, changelogType:"markdown", displayName:$name, gameVersions:$gv, releaseType:$type}')"
 
