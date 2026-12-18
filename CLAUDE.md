@@ -25,7 +25,7 @@ Tests must run from the repo root (they read `VanguardaDaLuz/...` and `docs/exem
 
 Publishing is automated by `.github/workflows/release.yml` and **triggered by pushing a tag `vX.Y.Z`**. Project 1800892, game version `1.60.1`; the API token lives only in the GitHub Environment `curseforge` (secret `CF_API_TOKEN`) — never ask for it, print it or put it in a file.
 
-- **Never create or push a `v*` tag unless the user explicitly asks.** A tag publishes the addon to every guild member. The publish job also waits for a reviewer's approval in the `curseforge` Environment.
+- **Never create or push a `v*` tag unless the user explicitly asks.** A tag publishes the addon to every guild member **with no approval step** (the `curseforge` Environment has Required reviewers turned off on purpose), so the tag is the only gate: ask for explicit confirmation immediately before creating it, even if the user asked for the release earlier in the conversation.
 - Before the tag: bump `## Version` in the `.toc` (the tag must match it, e.g. `v0.11.0` ↔ `0.11.0`), set `Config.DEV = false`, and add the section `## Changelog da versão X.Y.Z` to `docs/curseforge.md`, in English, with the code block and the `### New` / `### Changes` / `### Fixes` headings used by the previous ones. The workflow uploads that text as the file's changelog; a release without it fails before upload. Check it with `scripts/changelog.sh X.Y.Z`.
 - Tag suffix sets the file type: `v0.11.0` release, `v0.11.0-beta.1` beta, `v0.11.0-alpha.1` alpha. Prefer beta until the README's test script is confirmed in game (see `docs/curseforge.md`, "Envio do arquivo").
 - Don't edit `release.yml`, `ci.yml` or `scripts/changelog.sh` as a side effect of a feature; change them only when asked, in their own commit.

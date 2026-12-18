@@ -395,7 +395,7 @@ First public release.
 
 ## Envio do arquivo
 
-**Automático:** enviar a tag `vX.Y.Z` (ou `vX.Y.Z-beta.1`) publica pelo GitHub Actions (`.github/workflows/release.yml`), com o changelog da seção "Changelog da versão X.Y.Z" deste arquivo e aprovação no Environment `curseforge`. O envio manual abaixo vale como plano B.
+**Automático:** enviar a tag `vX.Y.Z` (ou `vX.Y.Z-beta.1`) publica pelo GitHub Actions (`.github/workflows/release.yml`), sem etapa de aprovação, com o changelog da seção "Changelog da versão X.Y.Z" deste arquivo. O envio manual abaixo vale como plano B.
 
 - **Arquivo:** `dist/VanguardaDaLuz-<versão>.zip` (`scripts/package.sh`).
 - **Versão do jogo:** Forever (1.60.1). Não marque Retail nem Classic.

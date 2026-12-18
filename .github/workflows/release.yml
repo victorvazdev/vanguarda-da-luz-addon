@@ -6,7 +6,8 @@ name: Release
 #   v0.11.0-alpha.1 -> alpha
 # A tag precisa bater com "## Version" do .toc.
 # O job "publish" usa o Environment "curseforge": configure ali os
-# "Required reviewers" para que uma pessoa aprove cada publicação.
+# "Required reviewers" se quiser que uma pessoa aprove cada publicação
+# (hoje desativado: quem puder criar a tag publica direto).
 
 on:
   push:
