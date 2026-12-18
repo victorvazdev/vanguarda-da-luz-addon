@@ -45,12 +45,24 @@ jobs:
           echo "type=$TYPE" >> "$GITHUB_OUTPUT"
           echo "version=$TOC_VERSION" >> "$GITHUB_OUTPUT"
 
-      - name: Changelog (commits desde a tag anterior)
+      - name: Changelog
+        env:
+          RELEASE_TYPE: ${{ steps.meta.outputs.type }}
+          VERSION: ${{ steps.meta.outputs.version }}
         run: |
-          PREV="$(git describe --tags --abbrev=0 "${GITHUB_REF_NAME}^" 2>/dev/null || true)"
-          RANGE="${PREV:+$PREV..}${GITHUB_REF_NAME}"
-          git log --no-merges --pretty='- %s' "$RANGE" > changelog.md
-          [ -s changelog.md ] || echo "- Sem alterações listadas." > changelog.md
+          # Fonte: seção "## Changelog da versão X.Y.Z" de docs/curseforge.md.
+          # Release exige a seção; alpha/beta caem nos commits se ela não existir.
+          if scripts/changelog.sh "$VERSION" > changelog.md; then
+            :
+          elif [ "$RELEASE_TYPE" = "release" ]; then
+            echo "::error::Sem changelog para $VERSION em docs/curseforge.md. Release não pode sair sem ele."
+            exit 1
+          else
+            echo "::warning::Sem changelog para $VERSION; usando os commits (só alpha/beta)."
+            PREV="$(git describe --tags --abbrev=0 "${GITHUB_REF_NAME}^" 2>/dev/null || true)"
+            git log --no-merges --pretty='- %s' "${PREV:+$PREV..}${GITHUB_REF_NAME}" > changelog.md
+            [ -s changelog.md ] || echo "- No listed changes." > changelog.md
+          fi
           cat changelog.md
 
       - name: Pacote
